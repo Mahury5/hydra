@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import { ROLE_POKER_META } from '../../shared/i18n.ts';
 import { ROLES, ROLE_ORDER } from '../../shared/roles.ts';
 import type { Team } from '../../shared/types.ts';
+import { useLanguage } from '../contexts/LanguageContext.tsx';
 import { RoleGlyph } from './RoleCard.tsx';
 
 interface CheatSheetModalProps {
@@ -11,6 +13,7 @@ interface CheatSheetModalProps {
 }
 
 export const CheatSheetModal: React.FC<CheatSheetModalProps> = ({ open, onClose, isNight }) => {
+  const { t, tRole, tTeam } = useLanguage();
   const [filter, setFilter] = useState<'all' | Team>('all');
 
   if (!open) return null;
@@ -21,36 +24,36 @@ export const CheatSheetModal: React.FC<CheatSheetModalProps> = ({ open, onClose,
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Role Cheat Sheet"
+      aria-label={t('dossierTitle')}
     >
       <div
         className={`w-full sm:max-w-2xl max-h-[86vh] flex flex-col rounded-t-3xl sm:rounded-2xl border shadow-2xl overflow-hidden ${
           isNight
-            ? 'bg-[#121622] border-amber-200/20 text-[#F3EFE6]'
-            : 'bg-[#FBF8F1] border-[#D8CCB8] text-[#1F1813]'
+            ? 'bg-[#21110B] border-[#D4A853]/35 text-[#F7F0DF]'
+            : 'bg-[#F8F1E1] border-[#C4A876] text-[#24160E]'
         }`}
       >
         <div
           className={`flex items-center justify-between px-5 py-4 border-b ${
-            isNight ? 'border-white/10' : 'border-[#E4D8C3]'
+            isNight ? 'border-[#D4A853]/20' : 'border-[#D6C3A0]'
           }`}
         >
           <div>
-            <h2 className="font-display text-lg font-bold">Syndicate Role Dossier</h2>
-            <p className={`text-xs ${isNight ? 'text-stone-400' : 'text-[#6E5D4F]'}`}>
-              Night order: Blocks · Framing · Protections · Kills · Investigations
+            <h2 className="font-display text-lg font-bold">{t('dossierTitle')}</h2>
+            <p className={`text-xs ${isNight ? 'text-[#CBBBA0]' : 'text-[#6B503B]'}`}>
+              {t('dossierOrder')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition-colors ${
-              isNight ? 'hover:bg-white/10 text-stone-300' : 'hover:bg-[#EFE6D5] text-[#4A3C31]'
+              isNight ? 'hover:bg-white/10 text-[#E5D7BF]' : 'hover:bg-[#E7D8BA] text-[#4A3222]'
             }`}
-            aria-label="Close cheat sheet"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -62,51 +65,70 @@ export const CheatSheetModal: React.FC<CheatSheetModalProps> = ({ open, onClose,
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                 filter === tab
                   ? isNight
-                    ? 'bg-[#D4A853] text-[#14110B]'
-                    : 'bg-[#991B1B] text-white'
+                    ? 'bg-[#D4A853] text-[#1A0E09]'
+                    : 'bg-[#991B1B] text-[#F7F0DF]'
                   : isNight
-                    ? 'bg-white/5 text-stone-300 hover:bg-white/10'
-                    : 'bg-[#EFE6D5] text-[#4A3C31] hover:bg-[#E4D8C3]'
+                    ? 'bg-[#0B251A] border border-[#D4A853]/20 text-[#E5D7BF] hover:bg-[#113526]'
+                    : 'bg-[#EADBC0] text-[#4A3222] hover:bg-[#DECBA8]'
               }`}
             >
-              {tab === 'all' ? 'All 14 Roles' : tab}
+              {tab === 'all' ? t('all14RolesTab') : tTeam(tab)}
             </button>
           ))}
         </div>
 
         <div className="overflow-y-auto px-5 py-3 space-y-2.5">
-          {filtered.map((role) => (
-            <div
-              key={role.id}
-              className={`flex items-start gap-3.5 p-3.5 rounded-xl border ${
-                isNight ? 'bg-[#0B0E16] border-white/10' : 'bg-[#F3EBDC] border-[#D8CCB8]'
-              }`}
-            >
+          {filtered.map((role) => {
+            const copy = tRole(role.id);
+            const poker = ROLE_POKER_META[role.id];
+            return (
               <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: role.cardBg, color: role.cardText }}
+                key={role.id}
+                className={`flex items-start gap-3.5 p-3.5 rounded-xl border ${
+                  isNight
+                    ? 'bg-[#0B251A]/90 border-[#D4A853]/20'
+                    : 'bg-[#EFE3CA] border-[#CBB07E]'
+                }`}
               >
-                <RoleGlyph roleId={role.id} className="w-8 h-8" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display font-bold text-sm">{role.name}</span>
-                  <span className={`text-xs ${isNight ? 'text-stone-400' : 'text-[#6E5D4F]'}`}>
-                    {role.teamLabel} · {role.actionTiming}
-                  </span>
+                <div
+                  className="w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 border border-[#D4A853]/30"
+                  style={{ backgroundColor: role.cardBg, color: role.cardText }}
+                >
+                  <RoleGlyph roleId={role.id} className="w-7 h-7" />
                 </div>
-                <p className={`text-xs mt-1 leading-relaxed ${isNight ? 'text-stone-300' : 'text-[#3A2E25]'}`}>
-                  {role.detailedRules}
-                </p>
-                <p className={`text-[11px] mt-1 ${isNight ? 'text-stone-400' : 'text-[#6E5D4F]'}`}>
-                  Win: {role.winCondition}
-                </p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-display font-bold text-sm">{copy.name}</span>
+                    <span
+                      dir="ltr"
+                      className={`font-mono-nums text-[11px] font-bold ${
+                        isNight ? 'text-[#E7C679]' : 'text-[#8B1A1A]'
+                      }`}
+                    >
+                      {poker.rank}
+                      {poker.suitSymbol}
+                    </span>
+                    <span className={`text-xs ${isNight ? 'text-[#CBBBA0]' : 'text-[#6B503B]'}`}>
+                      {copy.teamLabel} · {copy.actionTiming}
+                    </span>
+                  </div>
+                  <p
+                    className={`text-xs mt-1 leading-relaxed ${
+                      isNight ? 'text-[#EFE6D2]' : 'text-[#3A2417]'
+                    }`}
+                  >
+                    {copy.detailedRules}
+                  </p>
+                  <p className={`text-[11px] mt-1 ${isNight ? 'text-[#CBBBA0]' : 'text-[#6B503B]'}`}>
+                    {t('winShort')}: {copy.winCondition}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, PlusCircle, LogIn, Volume2, VolumeX, Sparkles, AlertTriangle } from 'lucide-react';
+import { AlertTriangle, BookOpen, LogIn, PlusCircle, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import type {
   ClientGameState,
   ClientToServerMessage,
@@ -12,6 +12,7 @@ import { GameOverView } from './components/GameOverView.tsx';
 import { GameView } from './components/GameView.tsx';
 import { LobbyView } from './components/LobbyView.tsx';
 import { RoleCard } from './components/RoleCard.tsx';
+import { LanguageToggle, useLanguage } from './contexts/LanguageContext.tsx';
 import { soundEngine } from './utils/audio.ts';
 
 const SESSION_KEY_PREFIX = 'mafia3zz0_session_';
@@ -34,6 +35,7 @@ function getInitialReducedMotion(): boolean {
 }
 
 export default function App() {
+  const { t, formatMsg, lang } = useLanguage();
   const [view, setView] = useState<'home' | 'gallery'>('home');
   const [playerName, setPlayerName] = useState('');
   const [joinCode, setJoinCode] = useState(getInitialRoomParam);
@@ -49,6 +51,8 @@ export default function App() {
   const activeSessionRef = useRef<SavedSession | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intentionalLeaveRef = useRef(false);
+  const formatMsgRef = useRef(formatMsg);
+  formatMsgRef.current = formatMsg;
 
   const clearErrorSoon = useCallback((msg: string) => {
     setErrorMsg(msg);
@@ -106,7 +110,7 @@ export default function App() {
             setConnecting(false);
           } else if (msg.type === 'error') {
             setConnecting(false);
-            clearErrorSoon(msg.message);
+            clearErrorSoon(formatMsgRef.current(msg.msg, msg.message));
           } else if (msg.type === 'kicked') {
             intentionalLeaveRef.current = true;
             if (activeSessionRef.current) {
@@ -116,7 +120,7 @@ export default function App() {
             }
             activeSessionRef.current = null;
             setGameState(null);
-            clearErrorSoon(msg.reason);
+            clearErrorSoon(formatMsgRef.current(msg.msg, msg.reason));
           }
         } catch {
           // ignore malformed
@@ -176,7 +180,8 @@ export default function App() {
 
   const handleCreateRoom = (e: React.FormEvent) => {
     e.preventDefault();
-    const name = playerName.trim() || 'Boss';
+    const fallbackBoss = lang === 'ar' ? 'الزعيم' : 'Boss';
+    const name = playerName.trim() || fallbackBoss;
     setPlayerName(name);
     connectAndSend({ type: 'create_room', playerName: name });
   };
@@ -185,10 +190,11 @@ export default function App() {
     e.preventDefault();
     const code = joinCode.trim().toUpperCase();
     if (!code) {
-      clearErrorSoon('Enter a room code to join.');
+      clearErrorSoon(t('enterCodeError'));
       return;
     }
-    const name = playerName.trim() || 'Player';
+    const fallbackPlayer = lang === 'ar' ? 'لاعب' : 'Player';
+    const name = playerName.trim() || fallbackPlayer;
     setPlayerName(name);
     let savedToken: string | undefined;
     try {
@@ -252,8 +258,8 @@ export default function App() {
 
       {errorMsg && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[calc(100%-2rem)]">
-          <div className="bg-red-800 border border-red-500/50 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-semibold">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-300" />
+          <div className="bg-[#7F1D1D] border border-[#D4A853]/50 text-[#F7F0DF] px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-semibold">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[#E7C679]" />
             <span>{errorMsg}</span>
           </div>
         </div>
@@ -316,17 +322,23 @@ export default function App() {
           />
         )
       ) : (
-        <div className="min-h-screen text-[#F5EFE6] flex flex-col">
-          <header className="border-b border-amber-200/15 bg-[#0B0D12]/85 backdrop-blur-md">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-              <span className="font-display font-bold text-xl tracking-wide text-[#E7C679] whitespace-nowrap shrink-0">
-                Mafia 3ZZ0
-              </span>
-              <div className="flex items-center gap-2 shrink-0">
+        <div className="min-h-screen text-[#F7F0DF] flex flex-col">
+          <header className="border-b border-[#D4A853]/25 bg-[#1B0E09]/90 backdrop-blur-md">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-display font-bold text-lg sm:text-xl tracking-wide text-[#E7C679] whitespace-nowrap shrink-0">
+                  {t('brand')}
+                </span>
+                <span className="hidden sm:inline text-xs text-[#D4A853]/65 font-mono-nums" dir="ltr">
+                  ♠ ♥ ♦
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <LanguageToggle />
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="min-h-[40px] min-w-[40px] rounded-lg border border-white/10 bg-[#151822] flex items-center justify-center text-stone-300 hover:bg-[#1E2230]"
+                  className="min-h-[38px] min-w-[38px] rounded-lg border border-[#D4A853]/25 bg-[#0B251A] flex items-center justify-center text-[#EFE6D2] hover:bg-[#113526]"
                   aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
                 >
                   {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -334,17 +346,17 @@ export default function App() {
                 <button
                   type="button"
                   onClick={toggleReducedMotion}
-                  className="min-h-[40px] px-3 rounded-lg border border-white/10 bg-[#151822] text-xs font-semibold text-stone-300 hover:bg-[#1E2230] whitespace-nowrap"
+                  className="hidden md:inline-flex items-center justify-center min-h-[38px] px-3 rounded-lg border border-[#D4A853]/25 bg-[#0B251A] text-xs font-semibold text-[#EFE6D2] hover:bg-[#113526] whitespace-nowrap"
                 >
-                  Motion: {reducedMotion ? 'Reduced' : 'Full'}
+                  {reducedMotion ? t('motionReduced') : t('motionFull')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setView('gallery')}
-                  className="min-h-[40px] px-3.5 rounded-lg bg-[#D4A853] text-[#14110B] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#E2BA6A] whitespace-nowrap"
+                  className="min-h-[38px] px-3 sm:px-3.5 rounded-lg bg-[#D4A853] text-[#1A0E09] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#E2BA6A] whitespace-nowrap"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
-                  Card Gallery
+                  <span className="hidden xs:inline sm:inline">{t('cardGallery')}</span>
                 </button>
               </div>
             </div>
@@ -353,35 +365,33 @@ export default function App() {
           <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-6">
               <div className="space-y-3">
-                <p className="text-xs font-semibold tracking-wider text-[#D4A853]">
-                  The Syndicate Table · 14 Roles
+                <p className="text-xs font-semibold tracking-wider text-[#E7C679]">
+                  {t('kickerHome')}
                 </p>
-                <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#F8F3EA] text-balance leading-[1.12]">
-                  Trust no alibi. Survive until dawn.
+                <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#F7F0DF] text-balance leading-[1.15]">
+                  {t('heroTitle')}
                 </h1>
-                <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-lg">
-                  Open a private table from any phone or desktop. Secret roles are dealt by the
-                  server, Night &amp; Day shift across the city, and every whisper stays locked to
-                  its faction.
+                <p className="text-sm sm:text-base text-[#E5D7BF] leading-relaxed max-w-lg">
+                  {t('heroBody')}
                 </p>
               </div>
 
-              <div className="bg-[#141720]/95 border border-amber-200/20 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+              <div className="bg-[#21110B]/95 border border-[#D4A853]/30 rounded-3xl p-5 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] space-y-5">
                 <div>
                   <label
                     htmlFor="player-name-input"
-                    className="block text-xs font-semibold text-stone-300 mb-1.5"
+                    className="block text-xs font-semibold text-[#E5D7BF] mb-1.5"
                   >
-                    Your Alias
+                    {t('aliasLabel')}
                   </label>
                   <input
                     id="player-name-input"
                     type="text"
                     value={playerName}
                     onChange={(e) => setPlayerName(e.target.value)}
-                    placeholder="Enter your name"
+                    placeholder={t('aliasPlaceholder')}
                     maxLength={20}
-                    className="w-full min-h-[48px] px-4 rounded-xl border border-white/15 bg-[#0B0D14] text-sm font-medium text-white placeholder:text-stone-500 focus:outline-none focus:border-[#D4A853]"
+                    className="w-full min-h-[48px] px-4 rounded-xl border border-[#D4A853]/25 bg-[#0B251A] text-sm font-medium text-[#F7F0DF] placeholder:text-[#9CB8AA]/60 focus:outline-none focus:border-[#D4A853]"
                   />
                 </div>
 
@@ -390,48 +400,49 @@ export default function App() {
                     <button
                       type="submit"
                       disabled={connecting}
-                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#991B1B] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#B91C1C] disabled:opacity-50 transition-colors shadow-lg"
+                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#991B1B] border border-[#D4A853]/30 text-[#F7F0DF] font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#B91C1C] disabled:opacity-50 transition-colors shadow-lg"
                     >
-                      <PlusCircle className="w-4 h-4" />
-                      Open New Table
+                      <PlusCircle className="w-4 h-4 shrink-0" />
+                      <span className="whitespace-nowrap">{t('openNewTable')}</span>
                     </button>
                   </form>
 
                   <form onSubmit={handleJoinRoom} className="flex gap-2">
                     <input
                       type="text"
+                      dir="ltr"
                       value={joinCode}
                       onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                      placeholder="Code"
+                      placeholder={t('codePlaceholder')}
                       maxLength={6}
-                      aria-label="Room code"
-                      className="w-24 min-h-[48px] px-3 rounded-xl border border-white/15 bg-[#0B0D14] font-mono-nums text-sm font-bold uppercase text-center text-[#E7C679] placeholder:text-stone-600 focus:outline-none focus:border-[#D4A853]"
+                      aria-label={t('codePlaceholder')}
+                      className="w-24 min-h-[48px] px-3 rounded-xl border border-[#D4A853]/25 bg-[#0B251A] font-mono-nums text-sm font-bold uppercase text-center text-[#E7C679] placeholder:text-[#9CB8AA]/60 focus:outline-none focus:border-[#D4A853]"
                     />
                     <button
                       type="submit"
                       disabled={connecting}
-                      className="flex-1 min-h-[48px] px-3 rounded-xl border border-[#D4A853]/50 bg-[#1B1F2B] text-[#F5EFE6] font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-[#252A3A] disabled:opacity-50 transition-colors"
+                      className="flex-1 min-h-[48px] px-3 rounded-xl border border-[#D4A853]/45 bg-[#0F3525] text-[#F7F0DF] font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-[#144430] disabled:opacity-50 transition-colors"
                     >
-                      <LogIn className="w-4 h-4 text-[#D4A853]" />
-                      Join
+                      <LogIn className="w-4 h-4 text-[#D4A853] shrink-0" />
+                      <span className="whitespace-nowrap">{t('joinTable')}</span>
                     </button>
                   </form>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-stone-400">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#CBBBA0]">
                 <button
                   type="button"
                   onClick={() => setView('gallery')}
                   className="inline-flex items-center gap-1.5 font-semibold text-[#E7C679] hover:underline"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#D4A853]" />
-                  Inspect All 14 Role Cards &amp; Animations
+                  {t('inspectCardsLink')}
                 </button>
                 <span aria-hidden="true">·</span>
-                <span>4–20+ Players</span>
+                <span>{t('playersMeta')}</span>
                 <span aria-hidden="true">·</span>
-                <span>Server-Narrated WebSockets</span>
+                <span>{t('serverMeta')}</span>
               </div>
             </div>
 
@@ -477,9 +488,7 @@ export default function App() {
                   />
                 </div>
               </div>
-              <p className="mt-5 text-xs text-stone-400">
-                Tap any card to test the 3D privacy flip
-              </p>
+              <p className="mt-5 text-xs text-[#CBBBA0] text-center">{t('tapCardFlipHint')}</p>
             </div>
           </main>
         </div>

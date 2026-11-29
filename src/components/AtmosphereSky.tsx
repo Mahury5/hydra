@@ -30,9 +30,9 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
 
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      {/* Noir Parlor Base */}
+      {/* Emerald Felt & Mahogany Parlor Base */}
       <div
-        className={`absolute inset-0 bg-[#0B0D12] ${transitionClass} ${
+        className={`absolute inset-0 bg-[#09281B] ${transitionClass} ${
           mode === 'noir' ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -40,14 +40,47 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 80% 15%, rgba(153, 27, 27, 0.24), transparent 48%), radial-gradient(circle at 18% 85%, rgba(180, 130, 50, 0.14), transparent 52%)',
+              'radial-gradient(ellipse at 50% 28%, rgba(22, 92, 62, 0.55), transparent 62%), radial-gradient(circle at 82% 16%, rgba(212, 168, 83, 0.14), transparent 44%), radial-gradient(circle at 15% 88%, rgba(153, 27, 27, 0.2), transparent 48%)',
           }}
         />
+        {/* Mahogany table-rail outer vignette */}
+        <div
+          className="absolute inset-0"
+          style={{
+            boxShadow: 'inset 0 0 130px 24px rgba(24, 10, 6, 0.88)',
+          }}
+        />
+        {/* Subtle brass poker-table hairline arc */}
+        <svg
+          viewBox="0 0 1200 800"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full opacity-[0.12]"
+        >
+          <ellipse
+            cx="600"
+            cy="400"
+            rx="540"
+            ry="340"
+            fill="none"
+            stroke="#D4A853"
+            strokeWidth="1.5"
+          />
+          <ellipse
+            cx="600"
+            cy="400"
+            rx="528"
+            ry="328"
+            fill="none"
+            stroke="#D4A853"
+            strokeWidth="0.75"
+            strokeDasharray="6 6"
+          />
+        </svg>
       </div>
 
-      {/* Warm Vintage Day Sky Layer */}
+      {/* Sunlit Parlor Linen Day Layer */}
       <div
-        className={`absolute inset-0 bg-[#F3EBDC] ${transitionClass} ${
+        className={`absolute inset-0 bg-[#ECE2CC] ${transitionClass} ${
           mode === 'day' ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -55,13 +88,19 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 85% 12%, rgba(217, 119, 6, 0.18), transparent 50%)',
+              'radial-gradient(circle at 85% 12%, rgba(212, 168, 83, 0.26), transparent 52%), radial-gradient(circle at 12% 88%, rgba(14, 72, 48, 0.14), transparent 50%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            boxShadow: 'inset 0 0 90px rgba(72, 44, 24, 0.18)',
           }}
         />
         <div className="absolute -top-14 -right-10 sm:top-6 sm:right-12 opacity-90">
           <svg viewBox="0 0 140 140" className="w-36 h-36 sm:w-44 sm:h-44">
-            <circle cx="70" cy="70" r="29" fill="#D97706" opacity="0.2" />
-            <circle cx="70" cy="70" r="20" fill="#D97706" opacity="0.92" />
+            <circle cx="70" cy="70" r="29" fill="#D4A853" opacity="0.22" />
+            <circle cx="70" cy="70" r="20" fill="#C98A2B" opacity="0.9" />
             {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
               <line
                 key={deg}
@@ -69,7 +108,7 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
                 y1="25"
                 x2="70"
                 y2="36"
-                stroke="#B45309"
+                stroke="#9E6215"
                 strokeWidth="3"
                 strokeLinecap="round"
                 transform={`rotate(${deg} 70 70)`}
@@ -79,9 +118,9 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
         </div>
       </div>
 
-      {/* Deep Midnight Night Sky Layer */}
+      {/* Midnight Emerald Felt Night Layer */}
       <div
-        className={`absolute inset-0 bg-[#070910] ${transitionClass} ${
+        className={`absolute inset-0 bg-[#051B12] ${transitionClass} ${
           mode === 'night' ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -89,14 +128,20 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 20% 80%, rgba(127, 29, 29, 0.18), transparent 52%)',
+              'radial-gradient(ellipse at 50% 35%, rgba(14, 65, 44, 0.45), transparent 64%), radial-gradient(circle at 20% 80%, rgba(127, 29, 29, 0.22), transparent 52%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            boxShadow: 'inset 0 0 140px 28px rgba(15, 6, 3, 0.92)',
           }}
         />
         <div className="absolute top-6 right-8 sm:top-8 sm:right-14 opacity-90">
           <svg viewBox="0 0 120 120" className="w-24 h-24 sm:w-32 sm:h-32">
             <path
               d="M72 20 A36 36 0 1 0 100 80 A28 28 0 1 1 72 20 Z"
-              fill="#E5DEC9"
+              fill="#EFE4CA"
             />
           </svg>
         </div>
@@ -118,10 +163,10 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
         ))}
       </div>
 
-      {/* Tactile Felt / Linen Micro-Grain Overlay */}
-      <svg className="absolute inset-0 w-full h-full opacity-[0.045]" aria-hidden="true">
+      {/* Tactile Casino Baize Felt / Linen Micro-Grain Overlay */}
+      <svg className="absolute inset-0 w-full h-full opacity-[0.055]" aria-hidden="true">
         <filter id="table-felt-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.86" numOctaves="3" stitchTiles="stitch" />
         </filter>
         <rect width="100%" height="100%" filter="url(#table-felt-grain)" />
       </svg>

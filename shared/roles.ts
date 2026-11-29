@@ -1,4 +1,5 @@
-import type { RoleDefinition, RoleId, GameSettings } from './types.ts';
+import type { LocalizedMessage, RoleDefinition, RoleId, GameSettings } from './types.ts';
+import { createMsg } from './i18n.ts';
 
 export const ROLE_ORDER: RoleId[] = [
   'vanilla',
@@ -396,11 +397,11 @@ export function randomizeRoleCounts(playerCount: number): Record<RoleId, number>
   return roles;
 }
 
-export function validateRoleSetup(
+export function validateRoleSetupLocalized(
   activePlayerCount: number,
   roleCounts: Record<RoleId, number>
-): string[] {
-  const errors: string[] = [];
+): LocalizedMessage[] {
+  const errors: LocalizedMessage[] = [];
   const totalRoles = ROLE_ORDER.reduce((sum, id) => sum + (roleCounts[id] || 0), 0);
   const mafiaCount =
     (roleCounts.mafia || 0) +
@@ -419,31 +420,63 @@ export function validateRoleSetup(
   const skCount = roleCounts.serial_killer || 0;
 
   if (activePlayerCount < 4) {
-    errors.push(`Need at least 4 active players to start (${activePlayerCount}/4).`);
+    errors.push(
+      createMsg(
+        'err_min_players',
+        `Need at least 4 active players to start (${activePlayerCount}/4).`,
+        { count: activePlayerCount }
+      )
+    );
   }
 
   if (totalRoles !== activePlayerCount) {
     const diff = activePlayerCount - totalRoles;
     if (diff > 0) {
-      errors.push(`Assign ${diff} more role${diff === 1 ? '' : 's'} to match ${activePlayerCount} players.`);
+      errors.push(
+        createMsg(
+          'err_assign_more',
+          `Assign ${diff} more role${diff === 1 ? '' : 's'} to match ${activePlayerCount} players.`,
+          { diff, count: activePlayerCount }
+        )
+      );
     } else {
-      errors.push(`Remove ${Math.abs(diff)} role${Math.abs(diff) === 1 ? '' : 's'} to match ${activePlayerCount} players.`);
+      errors.push(
+        createMsg(
+          'err_remove_roles',
+          `Remove ${Math.abs(diff)} role${Math.abs(diff) === 1 ? '' : 's'} to match ${activePlayerCount} players.`,
+          { diff: Math.abs(diff), count: activePlayerCount }
+        )
+      );
     }
   }
 
   if (mafiaCount === 0 && skCount === 0) {
-    errors.push('Include at least 1 Mafia or Serial Killer role.');
+    errors.push(
+      createMsg('err_need_threat', 'Include at least 1 Mafia or Serial Killer role.')
+    );
   }
 
   if (activePlayerCount >= 4 && mafiaCount >= activePlayerCount / 2) {
-    errors.push('Mafia count must stay strictly below half of active players.');
+    errors.push(
+      createMsg(
+        'err_mafia_half',
+        'Mafia count must stay strictly below half of active players.'
+      )
+    );
   }
 
   if (townCount === 0) {
-    errors.push('Include at least 1 Town role.');
+    errors.push(createMsg('err_need_town', 'Include at least 1 Town role.'));
   }
 
   return errors;
+}
+
+export function validateRoleSetup(
+  activePlayerCount: number,
+  roleCounts: Record<RoleId, number>
+): string[] {
+  return validateRoleSetupLocalized(activePlayerCount, roleCounts).map((m) => m.text);
 }
 
 export function createDefaultSettings(): GameSettings {

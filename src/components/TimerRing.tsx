@@ -56,7 +56,11 @@ export const TimerRing: React.FC<TimerRingProps> = ({
   const urgent = secondsLeft <= 5 && !paused;
 
   return (
-    <div className="flex items-center gap-2 shrink-0" aria-label={`${secondsLeft} seconds remaining`}>
+    <div
+      className="flex items-center gap-2 shrink-0"
+      dir="ltr"
+      aria-label={`${secondsLeft} seconds remaining`}
+    >
       <div
         className={`relative w-11 h-11 flex items-center justify-center ${
           urgent && !reducedMotion ? 'animate-timer-urgent' : ''
@@ -68,7 +72,7 @@ export const TimerRing: React.FC<TimerRingProps> = ({
             cy="22"
             r={radius}
             fill="none"
-            stroke={isNight ? 'rgba(255,255,255,0.14)' : 'rgba(31,24,19,0.14)'}
+            stroke={isNight ? 'rgba(212,168,83,0.2)' : 'rgba(36,22,14,0.16)'}
             strokeWidth="3.5"
           />
           <circle
@@ -89,8 +93,8 @@ export const TimerRing: React.FC<TimerRingProps> = ({
             urgent
               ? 'text-red-500'
               : isNight
-                ? 'text-[#F3EFE6]'
-                : 'text-[#1F1813]'
+                ? 'text-[#F7F0DF]'
+                : 'text-[#24160E]'
           }`}
         >
           {paused ? 'II' : secondsLeft}

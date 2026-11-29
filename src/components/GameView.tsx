@@ -22,6 +22,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { ROLE_POKER_META } from '../../shared/i18n.ts';
 import { ROLES } from '../../shared/roles.ts';
 import type {
   AbilityEffectType,
@@ -32,9 +33,10 @@ import type {
   TargetChoice,
   VisualEffectEvent,
 } from '../../shared/types.ts';
+import { LanguageToggle, useLanguage } from '../contexts/LanguageContext.tsx';
+import { soundEngine } from '../utils/audio.ts';
 import { RoleCard } from './RoleCard.tsx';
 import { TimerRing } from './TimerRing.tsx';
-import { soundEngine } from '../utils/audio.ts';
 
 interface GameViewProps {
   state: ClientGameState;
@@ -53,29 +55,6 @@ interface GameViewProps {
   onSubmitVote: (targetId: TargetChoice) => void;
   onSubmitHunterShot: (targetId: string) => void;
   onSendChat: (channel: ChatChannel, text: string) => void;
-}
-
-function phaseLabel(phase: Phase, round: number): string {
-  switch (phase) {
-    case 'ROLE_REVEAL':
-      return 'Deal & Reveal';
-    case 'NIGHT':
-      return `Night ${round}`;
-    case 'DAWN_REPORT':
-      return `Dawn · Day ${round}`;
-    case 'DAY_DISCUSSION':
-      return `Day ${round} Council`;
-    case 'DAY_VOTING':
-      return `Day ${round} Trial`;
-    case 'REVOTE':
-      return 'Sudden-Death Revote';
-    case 'LAST_WORDS':
-      return 'Last Words';
-    case 'HUNTER_REVENGE':
-      return "Hunter's Parting Shot";
-    default:
-      return 'Match';
-  }
 }
 
 function getInitials(name: string): string {
@@ -103,6 +82,7 @@ export const GameView: React.FC<GameViewProps> = ({
   onSubmitHunterShot,
   onSendChat,
 }) => {
+  const { t, tRole, tPhase, formatMsg } = useLanguage();
   const isNight = state.isNightAtmosphere;
   const [cardRevealed, setCardRevealed] = useState(false);
   const [mobileTab, setMobileTab] = useState<'stage' | 'players' | 'chat'>('stage');
@@ -114,8 +94,7 @@ export const GameView: React.FC<GameViewProps> = ({
   const [showEliminatedBanner, setShowEliminatedBanner] = useState(false);
   const [bannerInfo, setBannerInfo] = useState<{
     key: string;
-    title: string;
-    subtitle: string;
+    round: number;
     tone: 'night' | 'dawn';
   } | null>(null);
 
@@ -142,16 +121,14 @@ export const GameView: React.FC<GameViewProps> = ({
         setCardRevealed(false);
         setBannerInfo({
           key: `${state.phase}-${state.round}`,
-          title: `Night ${state.round} Falls`,
-          subtitle: 'The city sleeps — covert operatives move in darkness.',
+          round: state.round,
           tone: 'night',
         });
       } else if (state.phase === 'DAWN_REPORT') {
         soundEngine.playDawnBell();
         setBannerInfo({
           key: `${state.phase}-${state.round}`,
-          title: 'The Morning Gazette',
-          subtitle: `Day ${state.round} Dispatch · City Hall Bulletin`,
+          round: state.round,
           tone: 'dawn',
         });
       } else if (state.phase === 'DAY_DISCUSSION') {
@@ -191,6 +168,7 @@ export const GameView: React.FC<GameViewProps> = ({
   }, [state.pendingEffects]);
 
   const myRole = state.you.roleId ? ROLES[state.you.roleId] : null;
+  const myRoleCopy = state.you.roleId ? tRole(state.you.roleId) : null;
   const isMafia = myRole?.team === 'mafia';
   const seatedPlayers = useMemo(
     () => state.players.filter((p) => !p.isModeratorOnly),
@@ -209,16 +187,25 @@ export const GameView: React.FC<GameViewProps> = ({
   const selfEffect: AbilityEffectType | null =
     state.pendingEffects.find((fx) => fx.targetPlayerId === state.you.id)?.type || null;
 
-  // Vintage Parlor Day vs Midnight Noir Night surfaces
+  // Emerald Felt & Mahogany Parlor (Night/Deal) vs Vintage Parlor Gazette (Day)
   const surfaceCard = isNight
-    ? 'bg-[#111520]/95 border-amber-200/15 text-[#F3EFE6]'
-    : 'bg-[#FBF8F1]/95 border-[#D8CCB8] text-[#1F1813]';
+    ? 'bg-[#21110B]/95 border-[#D4A853]/25 text-[#F7F0DF]'
+    : 'bg-[#F8F1E1]/95 border-[#C4A876] text-[#24160E]';
 
   const subtlePanel = isNight
-    ? 'bg-[#0B0E16]/80 border-white/10 text-stone-200'
-    : 'bg-[#EFE6D5] border-[#D8CCB8] text-[#2A2018]';
+    ? 'bg-[#0B251A]/90 border-[#D4A853]/20 text-[#EFE6D2]'
+    : 'bg-[#EFE3CA] border-[#CBB07E] text-[#2B1B12]';
 
-  const mutedText = isNight ? 'text-stone-400' : 'text-[#6E5D4F]';
+  const mutedText = isNight ? 'text-[#CBBBA0]' : 'text-[#6B503B]';
+
+  const resolvedAnnouncements =
+    state.publicAnnouncementMsgs && state.publicAnnouncementMsgs.length > 0
+      ? state.publicAnnouncementMsgs.map((m) => formatMsg(m, m.text))
+      : state.publicAnnouncements;
+
+  const resolvedAbilityResult = state.you.abilityResultMsg
+    ? formatMsg(state.you.abilityResultMsg, state.you.abilityResult || '')
+    : state.you.abilityResult;
 
   const handleChatSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -338,19 +325,25 @@ export const GameView: React.FC<GameViewProps> = ({
 
   const seatHintText =
     seatActionMode === 'vote'
-      ? 'Tap a seat to cast ballot'
+      ? t('tapSeatVote')
       : seatActionMode === 'hunter'
-        ? 'Tap a seat to fire final shot'
+        ? t('tapSeatHunter')
         : seatActionMode === 'night_kill'
-          ? 'Tap a seat to mark hit'
-          : seatActionMode === 'night_ability' && myRole
-            ? `Tap a seat for ${myRole.name}`
+          ? t('tapSeatKill')
+          : seatActionMode === 'night_ability' && myRoleCopy
+            ? t('tapSeatAbility', { role: myRoleCopy.name })
             : null;
+
+  const channelLabel = (ch: ChatChannel) => {
+    if (ch === 'day') return t('chatDay');
+    if (ch === 'mafia') return t('chatMafia');
+    return t('chatDead');
+  };
 
   return (
     <div
       className={`min-h-screen transition-colors duration-[1500ms] pb-20 lg:pb-8 ${
-        isNight ? 'text-[#F3EFE6]' : 'text-[#1F1813]'
+        isNight ? 'text-[#F7F0DF]' : 'text-[#24160E]'
       }`}
     >
       {/* Brief Non-Blocking Cinematic Phase Banner */}
@@ -363,8 +356,8 @@ export const GameView: React.FC<GameViewProps> = ({
           <div
             className={`animate-phase-banner max-w-md w-full rounded-2xl border px-5 py-3.5 text-center shadow-2xl backdrop-blur-md ${
               bannerInfo.tone === 'night'
-                ? 'bg-[#090B12]/92 border-[#D4A853]/40 text-[#F5EFE6]'
-                : 'bg-[#F8F1E3]/95 border-[#8B1A1A]/35 text-[#1F1813]'
+                ? 'bg-[#1B0E09]/95 border-[#D4A853]/45 text-[#F7F0DF]'
+                : 'bg-[#F8F1E1]/95 border-[#991B1B]/45 text-[#24160E]'
             }`}
           >
             <div
@@ -372,14 +365,18 @@ export const GameView: React.FC<GameViewProps> = ({
                 bannerInfo.tone === 'night' ? 'text-[#E7C679]' : 'text-[#8B1A1A]'
               }`}
             >
-              {bannerInfo.title}
+              {bannerInfo.tone === 'night'
+                ? t('nightFallsTitle', { round: bannerInfo.round })
+                : t('gazetteTitle')}
             </div>
             <div
               className={`text-xs mt-0.5 ${
-                bannerInfo.tone === 'night' ? 'text-stone-300' : 'text-[#5A4A3E]'
+                bannerInfo.tone === 'night' ? 'text-[#E5D7BF]' : 'text-[#5A3E2B]'
               }`}
             >
-              {bannerInfo.subtitle}
+              {bannerInfo.tone === 'night'
+                ? t('nightFallsSub')
+                : t('gazetteSub', { round: bannerInfo.round })}
             </div>
           </div>
         </div>
@@ -391,7 +388,7 @@ export const GameView: React.FC<GameViewProps> = ({
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/88 backdrop-blur-md p-6 overflow-y-auto"
           role="dialog"
           aria-modal="true"
-          aria-label="Elimination notification"
+          aria-label={t('eliminatedTitle')}
         >
           {!reducedMotion && (
             <div
@@ -413,46 +410,44 @@ export const GameView: React.FC<GameViewProps> = ({
               showEliminatedBanner ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-              You were eliminated
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F7F0DF]">
+              {t('eliminatedTitle')}
             </h2>
 
             {isSpeakingLastWords && !lastWordsSent && !state.settings.inPersonMode ? (
               <form onSubmit={handleLastWordsSubmit} className="space-y-2 pt-1">
-                <p className="text-xs text-amber-200">
-                  Last Words are open — leave a final message for the table:
-                </p>
+                <p className="text-xs text-[#E7C679]">{t('lastWordsOpenPrompt')}</p>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={lastWordsInput}
                     onChange={(e) => setLastWordsInput(e.target.value)}
-                    placeholder="Your final words..."
+                    placeholder={t('lastWordsPlaceholder')}
                     maxLength={240}
-                    className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[#161923] border border-amber-200/25 text-sm text-white focus:outline-none focus:border-[#D4A853]"
+                    className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-[#0B251A] border border-[#D4A853]/30 text-sm text-[#F7F0DF] focus:outline-none focus:border-[#D4A853]"
                   />
                   <button
                     type="submit"
-                    className="min-h-[44px] px-4 rounded-xl bg-[#D4A853] text-[#14110B] text-xs font-bold"
+                    className="min-h-[44px] px-4 rounded-xl bg-[#D4A853] text-[#1A0E09] text-xs font-bold"
                   >
-                    Speak
+                    {t('speakBtn')}
                   </button>
                 </div>
               </form>
             ) : (
-              <p className="text-sm text-stone-300">
+              <p className="text-sm text-[#E5D7BF]">
                 {state.settings.inPersonMode
-                  ? 'You now enter Spectator Mode and can view all roles on the tabletop.'
-                  : 'You now enter Spectator Mode. You can see all roles and speak in Dead Chat, but cannot talk in Day chat or vote.'}
+                  ? t('spectatorDescInPerson')
+                  : t('spectatorDescChat')}
               </p>
             )}
 
             <button
               type="button"
               onClick={() => setDeathOverlayActive(false)}
-              className="mt-2 min-h-[48px] px-6 rounded-xl bg-[#991B1B] text-white font-semibold text-sm hover:bg-[#B91C1C] transition-colors"
+              className="mt-2 min-h-[48px] px-6 rounded-xl bg-[#991B1B] border border-[#D4A853]/35 text-[#F7F0DF] font-semibold text-sm hover:bg-[#B91C1C] transition-colors"
             >
-              Enter Spectator Mode
+              {t('enterSpectator')}
             </button>
           </div>
         </div>
@@ -462,12 +457,12 @@ export const GameView: React.FC<GameViewProps> = ({
       <header
         className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors duration-[1500ms] ${
           isNight
-            ? 'bg-[#070910]/88 border-amber-200/15'
-            : 'bg-[#F3EBDC]/90 border-[#D8CCB8]'
+            ? 'bg-[#190D08]/92 border-[#D4A853]/25'
+            : 'bg-[#EFE3CA]/92 border-[#C4A876]'
         }`}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <TimerRing
               phaseEndsAt={state.phaseEndsAt}
               phaseDurationSec={state.phaseDurationSec}
@@ -478,16 +473,19 @@ export const GameView: React.FC<GameViewProps> = ({
             />
             <div className="min-w-0">
               <div className="font-display font-bold text-sm sm:text-base truncate">
-                {phaseLabel(state.phase, state.round)}
+                {tPhase(state.phase, state.round)}
               </div>
               <div className={`text-[11px] truncate ${mutedText}`}>
-                Table {state.roomCode}
-                {state.settings.inPersonMode ? ' · In-Person' : ''}
-                {state.paused ? ' · Paused' : ''}
+                {t('tableLabel')}{' '}
+                <span dir="ltr" className="font-mono-nums">
+                  {state.roomCode}
+                </span>
+                {state.settings.inPersonMode ? ` · ${t('inPersonBadge')}` : ''}
+                {state.paused ? ` · ${t('pausedBadge')}` : ''}
                 {state.you.isModeratorOnly
-                  ? ' · Moderator'
+                  ? ` · ${t('modBadge')}`
                   : !state.you.alive
-                    ? ' · Spectator'
+                    ? ` · ${t('spectatorBadge')}`
                     : ''}
               </div>
             </div>
@@ -499,8 +497,8 @@ export const GameView: React.FC<GameViewProps> = ({
                 <button
                   type="button"
                   onClick={onTogglePause}
-                  className={`min-h-[40px] min-w-[40px] px-2.5 rounded-lg inline-flex items-center justify-center gap-1 text-xs font-semibold ${
-                    isNight ? 'hover:bg-white/10 text-stone-200' : 'hover:bg-[#E4D8C3] text-[#2A2018]'
+                  className={`min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] px-1.5 sm:px-2.5 rounded-lg inline-flex items-center justify-center gap-1 text-xs font-semibold ${
+                    isNight ? 'hover:bg-white/10 text-[#F7F0DF]' : 'hover:bg-[#E2D2B1] text-[#2B1B12]'
                   }`}
                   title={state.paused ? 'Resume timer' : 'Pause timer'}
                   aria-label={state.paused ? 'Resume timer' : 'Pause timer'}
@@ -510,32 +508,33 @@ export const GameView: React.FC<GameViewProps> = ({
                 <button
                   type="button"
                   onClick={onSkipPhase}
-                  className={`min-h-[40px] min-w-[40px] px-2.5 rounded-lg inline-flex items-center justify-center gap-1 text-xs font-semibold ${
-                    isNight ? 'hover:bg-white/10 text-stone-200' : 'hover:bg-[#E4D8C3] text-[#2A2018]'
+                  className={`min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] px-1.5 sm:px-2.5 rounded-lg inline-flex items-center justify-center gap-1 text-xs font-semibold ${
+                    isNight ? 'hover:bg-white/10 text-[#F7F0DF]' : 'hover:bg-[#E2D2B1] text-[#2B1B12]'
                   }`}
                   title="Skip phase"
                   aria-label="Skip phase"
                 >
-                  <SkipForward className="w-4 h-4" />
+                  <SkipForward className="w-4 h-4 rtl:rotate-180" />
                 </button>
               </>
             )}
+            <LanguageToggle lightMode={!isNight} />
             <button
               type="button"
               onClick={onOpenCheatSheet}
-              className={`min-h-[40px] min-w-[40px] px-2.5 rounded-lg inline-flex items-center justify-center gap-1 text-xs font-semibold ${
-                isNight ? 'hover:bg-white/10 text-stone-200' : 'hover:bg-[#E4D8C3] text-[#2A2018]'
+              className={`min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] px-1.5 sm:px-2.5 rounded-lg inline-flex items-center justify-center gap-1 text-xs font-semibold ${
+                isNight ? 'hover:bg-white/10 text-[#F7F0DF]' : 'hover:bg-[#E2D2B1] text-[#2B1B12]'
               }`}
-              title="Role Cheat Sheet"
-              aria-label="Open role cheat sheet"
+              title={t('roleGuide')}
+              aria-label={t('roleGuide')}
             >
               <BookOpen className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={onToggleMute}
-              className={`min-h-[40px] min-w-[40px] rounded-lg inline-flex items-center justify-center ${
-                isNight ? 'hover:bg-white/10 text-stone-200' : 'hover:bg-[#E4D8C3] text-[#2A2018]'
+              className={`min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] rounded-lg inline-flex items-center justify-center ${
+                isNight ? 'hover:bg-white/10 text-[#F7F0DF]' : 'hover:bg-[#E2D2B1] text-[#2B1B12]'
               }`}
               title={muted ? 'Unmute audio' : 'Mute audio'}
               aria-label={muted ? 'Unmute audio' : 'Mute audio'}
@@ -545,13 +544,13 @@ export const GameView: React.FC<GameViewProps> = ({
             <button
               type="button"
               onClick={onToggleReducedMotion}
-              className={`hidden sm:inline-flex min-h-[38px] px-2.5 rounded-lg text-[11px] font-semibold border whitespace-nowrap shrink-0 ${
+              className={`hidden md:inline-flex items-center justify-center min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold border whitespace-nowrap shrink-0 ${
                 isNight
-                  ? 'border-white/15 text-stone-300 hover:bg-white/10'
-                  : 'border-[#CBBBA0] text-[#4A3C31] hover:bg-[#E4D8C3]'
+                  ? 'border-[#D4A853]/25 text-[#E5D7BF] hover:bg-white/10'
+                  : 'border-[#BFA472] text-[#4A3222] hover:bg-[#E2D2B1]'
               }`}
             >
-              {reducedMotion ? 'Reduced' : 'Motion'}
+              {reducedMotion ? t('reducedShort') : t('motionShort')}
             </button>
           </div>
         </div>
@@ -567,13 +566,19 @@ export const GameView: React.FC<GameViewProps> = ({
           {/* Anonymous Readiness Bar (ROLE_REVEAL & DAY_VOTING/REVOTE only; never at NIGHT) */}
           {state.readiness && (
             <div className={`rounded-2xl border px-4 py-3 shadow-sm ${surfaceCard}`}>
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs gap-2">
                 <span className="font-semibold">
                   {state.phase === 'ROLE_REVEAL'
-                    ? `${state.readiness.ready} / ${state.readiness.total} seated players ready`
-                    : `${state.readiness.ready} / ${state.readiness.total} ballots cast`}
+                    ? t('readinessReady', {
+                        ready: state.readiness.ready,
+                        total: state.readiness.total,
+                      })
+                    : t('readinessBallots', {
+                        ready: state.readiness.ready,
+                        total: state.readiness.total,
+                      })}
                 </span>
-                <span className={`font-mono-nums text-[11px] ${mutedText}`}>
+                <span dir="ltr" className={`font-mono-nums text-[11px] shrink-0 ${mutedText}`}>
                   {Math.round(
                     (state.readiness.ready / Math.max(1, state.readiness.total)) * 100
                   )}
@@ -582,7 +587,7 @@ export const GameView: React.FC<GameViewProps> = ({
               </div>
               <div
                 className={`mt-2 h-1.5 rounded-full overflow-hidden ${
-                  isNight ? 'bg-white/10' : 'bg-[#E4D8C3]'
+                  isNight ? 'bg-[#0B251A]' : 'bg-[#DFCEAD]'
                 }`}
               >
                 <div
@@ -600,24 +605,24 @@ export const GameView: React.FC<GameViewProps> = ({
           )}
 
           {/* Morning Gazette / Public Announcements */}
-          {state.publicAnnouncements.length > 0 && (
+          {resolvedAnnouncements.length > 0 && (
             <div className={`rounded-2xl border p-4 shadow-md space-y-2.5 ${surfaceCard}`}>
               {(state.phase === 'DAWN_REPORT' || state.phase === 'DAY_DISCUSSION') && (
                 <div
                   className={`pb-2 border-b flex items-baseline justify-between gap-2 ${
-                    isNight ? 'border-white/15' : 'border-[#D8CCB8]'
+                    isNight ? 'border-[#D4A853]/20' : 'border-[#CBB07E]'
                   }`}
                 >
-                  <span className="font-display font-bold text-sm tracking-wide uppercase">
-                    The Morning Gazette
+                  <span className="font-display font-bold text-sm tracking-wide">
+                    {t('gazetteTitle')}
                   </span>
                   <span className={`font-mono-nums text-[11px] ${mutedText}`}>
-                    Day {state.round} Edition
+                    {t('gazetteEdition', { round: state.round })}
                   </span>
                 </div>
               )}
 
-              {state.publicAnnouncements.map((line, i) => (
+              {resolvedAnnouncements.map((line, i) => (
                 <p key={i} className="text-sm font-medium leading-relaxed">
                   {line}
                 </p>
@@ -631,7 +636,7 @@ export const GameView: React.FC<GameViewProps> = ({
                       className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold ${subtlePanel}`}
                     >
                       {renderEffectIcon(fx)}
-                      <span>{fx.label}</span>
+                      <span>{formatMsg(fx.labelMsg, fx.label)}</span>
                     </div>
                   ))}
                 </div>
@@ -657,34 +662,31 @@ export const GameView: React.FC<GameViewProps> = ({
             </div>
           )}
 
-          {state.you.abilityResult && (
+          {resolvedAbilityResult && (
             <div
               className={`rounded-2xl border p-4 text-sm font-semibold flex items-start gap-2.5 ${
                 state.you.blockedThisNight
-                  ? 'bg-amber-950/80 border-amber-600/50 text-amber-100'
+                  ? 'bg-amber-950/85 border-[#D4A853]/55 text-amber-100'
                   : isNight
-                    ? 'bg-[#171E30] border-[#D4A853]/40 text-amber-100'
-                    : 'bg-[#261D17] border-[#4A3A2E] text-[#F5EFE6]'
+                    ? 'bg-[#0B251A] border-[#D4A853]/45 text-[#F7F0DF]'
+                    : 'bg-[#21110B] border-[#D4A853]/50 text-[#F7F0DF]'
               }`}
             >
               <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-[#D4A853]" />
-              <span>{state.you.abilityResult}</span>
+              <span>{resolvedAbilityResult}</span>
             </div>
           )}
 
           {state.you.wonAsJester && (
-            <div className="rounded-2xl border border-amber-500/60 bg-amber-950/80 text-amber-100 p-4 text-sm font-semibold">
-              You fooled the town—your Jester solo victory is locked in!
+            <div className="rounded-2xl border border-[#D4A853]/65 bg-amber-950/85 text-amber-100 p-4 text-sm font-semibold">
+              {t('jesterVictoryLock')}
             </div>
           )}
 
           {state.you.isModeratorOnly ? (
             <div className={`rounded-2xl border p-5 shadow-md space-y-2 ${surfaceCard}`}>
-              <h2 className="font-display font-bold text-lg">Moderator Control Screen</h2>
-              <p className={`text-xs leading-relaxed ${mutedText}`}>
-                You are narrating this match. View every role on the tabletop, monitor votes,
-                and pause or skip phases anytime.
-              </p>
+              <h2 className="font-display font-bold text-lg">{t('modControlTitle')}</h2>
+              <p className={`text-xs leading-relaxed ${mutedText}`}>{t('modControlDesc')}</p>
             </div>
           ) : (
             myRole && (
@@ -715,8 +717,8 @@ export const GameView: React.FC<GameViewProps> = ({
                       }}
                       className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border ${
                         isNight
-                          ? 'border-white/15 bg-[#1B2030] hover:bg-[#242B40] text-stone-100'
-                          : 'border-[#CBBBA0] bg-[#EFE6D5] hover:bg-[#E5D9C3] text-[#1F1813]'
+                          ? 'border-[#D4A853]/25 bg-[#0B251A] hover:bg-[#113526] text-[#F7F0DF]'
+                          : 'border-[#C4A876] bg-[#EFE3CA] hover:bg-[#E4D3B2] text-[#24160E]'
                       }`}
                     >
                       {cardRevealed ? (
@@ -724,7 +726,7 @@ export const GameView: React.FC<GameViewProps> = ({
                       ) : (
                         <Eye className="w-3.5 h-3.5" />
                       )}
-                      {cardRevealed ? 'Tap to Hide' : 'Reveal My Role'}
+                      {cardRevealed ? t('tapHide') : t('revealMyRole')}
                     </button>
                   )}
 
@@ -735,22 +737,22 @@ export const GameView: React.FC<GameViewProps> = ({
                         soundEngine.playTap();
                         onMarkRevealReady();
                       }}
-                      className="min-h-[42px] px-4 rounded-xl bg-[#991B1B] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#B91C1C]"
+                      className="min-h-[42px] px-4 rounded-xl bg-[#991B1B] border border-[#D4A853]/35 text-[#F7F0DF] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#B91C1C]"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      Ready for Night 1
+                      {t('readyForNight')}
                     </button>
                   )}
                 </div>
 
                 {isMafia && state.mafiaTeamIds.length > 1 && (
                   <div className={`mt-3 text-xs text-center ${mutedText}`}>
-                    Syndicate Allies:{' '}
+                    {t('syndicateAllies')}{' '}
                     <span className="font-semibold">
                       {seatedPlayers
                         .filter((p) => state.mafiaTeamIds.includes(p.id) && p.id !== state.you.id)
-                        .map((p) => `${p.name} (${p.roleId ? ROLES[p.roleId].name : ''})`)
-                        .join(', ')}
+                        .map((p) => `${p.name} (${p.roleId ? tRole(p.roleId).name : ''})`)
+                        .join(' · ')}
                     </span>
                   </div>
                 )}
@@ -763,18 +765,18 @@ export const GameView: React.FC<GameViewProps> = ({
             <div className={`rounded-2xl border p-4 shadow-md space-y-4 ${surfaceCard}`}>
               {isMafia && (
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <h3 className="font-display font-bold text-sm text-[#E7C679]">
-                      Syndicate Hit{' '}
+                      {t('syndicateHit')}{' '}
                       {state.settings.mafiaKillRule === 'GODFATHER_OVERRIDE' &&
                       myRole.id === 'godfather'
-                        ? '(Final Say)'
+                        ? t('finalSay')
                         : ''}
                     </h3>
                     <span className={`text-xs ${mutedText}`}>
                       {state.settings.mafiaKillRule === 'GODFATHER_OVERRIDE'
-                        ? 'Godfather Override'
-                        : 'Shared Vote'}
+                        ? t('godfatherOverride')
+                        : t('sharedVote')}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -794,16 +796,16 @@ export const GameView: React.FC<GameViewProps> = ({
                               soundEngine.playTap();
                               onSubmitMafiaKillVote(selected ? null : p.id);
                             }}
-                            className={`min-h-[46px] px-3 py-2 rounded-xl border text-left transition-colors ${
+                            className={`min-h-[46px] px-3 py-2 rounded-xl border text-start transition-colors ${
                               selected
-                                ? 'bg-[#991B1B] border-red-400 text-white'
-                                : 'bg-[#0B0E16] border-white/10 text-stone-200 hover:bg-[#1A2030]'
+                                ? 'bg-[#991B1B] border-[#D4A853] text-white'
+                                : 'bg-[#0B251A] border-[#D4A853]/20 text-[#F7F0DF] hover:bg-[#113526]'
                             }`}
                           >
                             <div className="text-xs font-bold truncate">{p.name}</div>
                             {allyPickers.length > 0 && (
                               <div className="text-[10px] opacity-85 truncate">
-                                Marked: {allyPickers.join(', ')}
+                                {t('markedBy')} {allyPickers.join(', ')}
                               </div>
                             )}
                           </button>
@@ -818,31 +820,29 @@ export const GameView: React.FC<GameViewProps> = ({
                     }}
                     className={`w-full min-h-[40px] rounded-xl border text-xs font-semibold ${
                       state.you.mafiaKillTargetId === 'SKIP'
-                        ? 'bg-stone-700 border-stone-500 text-white'
-                        : 'bg-[#0B0E16] border-white/10 text-stone-400 hover:text-stone-200'
+                        ? 'bg-[#3C2A1E] border-[#D4A853]/60 text-[#F7F0DF]'
+                        : 'bg-[#0B251A] border-[#D4A853]/20 text-[#CBBBA0] hover:text-[#F7F0DF]'
                     }`}
                   >
-                    Hold Fire Tonight
+                    {t('holdFire')}
                   </button>
                 </div>
               )}
 
-              {myRole.hasNightAction && (
-                <div className="space-y-2.5 pt-2 border-t border-white/10 first:border-t-0 first:pt-0">
-                  <div className="flex items-center justify-between">
+              {myRole.hasNightAction && myRoleCopy && (
+                <div className="space-y-2.5 pt-2 border-t border-[#D4A853]/20 first:border-t-0 first:pt-0">
+                  <div className="flex items-center justify-between gap-2">
                     <h3 className="font-display font-bold text-sm text-[#E7C679]">
-                      {myRole.name} Ability
+                      {myRoleCopy.name} · {t('abilitySuffix')}
                     </h3>
                     {myRole.id === 'vigilante' && (
                       <span className="font-mono-nums text-xs text-cyan-300">
-                        {state.you.vigilanteShotsLeft} bullet left
+                        {t('bulletsLeft', { n: state.you.vigilanteShotsLeft })}
                       </span>
                     )}
                   </div>
                   {myRole.id === 'vigilante' && state.you.vigilanteShotsLeft <= 0 ? (
-                    <p className="text-xs text-stone-400">
-                      You have already fired your single bullet.
-                    </p>
+                    <p className="text-xs text-[#CBBBA0]">{t('bulletSpent')}</p>
                   ) : (
                     <>
                       <div className="grid grid-cols-2 gap-2">
@@ -864,14 +864,14 @@ export const GameView: React.FC<GameViewProps> = ({
                                   soundEngine.playTap();
                                   onSubmitNightAction(selected ? null : p.id);
                                 }}
-                                className={`min-h-[46px] px-3 py-2 rounded-xl border text-xs font-bold text-left truncate transition-colors ${
+                                className={`min-h-[46px] px-3 py-2 rounded-xl border text-xs font-bold text-start truncate transition-colors ${
                                   selected
-                                    ? 'bg-[#D4A853] border-amber-300 text-[#14110B]'
-                                    : 'bg-[#0B0E16] border-white/10 text-stone-200 hover:bg-[#1A2030]'
+                                    ? 'bg-[#D4A853] border-amber-200 text-[#1A0E09]'
+                                    : 'bg-[#0B251A] border-[#D4A853]/20 text-[#F7F0DF] hover:bg-[#113526]'
                                 }`}
                               >
                                 {p.name}
-                                {p.id === state.you.id ? ' (Self)' : ''}
+                                {p.id === state.you.id ? ` ${t('selfTag')}` : ''}
                               </button>
                             );
                           })}
@@ -884,11 +884,11 @@ export const GameView: React.FC<GameViewProps> = ({
                         }}
                         className={`w-full min-h-[40px] rounded-xl border text-xs font-semibold ${
                           state.you.nightTargetId === 'SKIP'
-                            ? 'bg-stone-700 border-stone-500 text-white'
-                            : 'bg-[#0B0E16] border-white/10 text-stone-400 hover:text-stone-200'
+                            ? 'bg-[#3C2A1E] border-[#D4A853]/60 text-[#F7F0DF]'
+                            : 'bg-[#0B251A] border-[#D4A853]/20 text-[#CBBBA0] hover:text-[#F7F0DF]'
                         }`}
                       >
-                        Skip Night Action
+                        {t('skipNightAction')}
                       </button>
                     </>
                   )}
@@ -896,9 +896,7 @@ export const GameView: React.FC<GameViewProps> = ({
               )}
 
               {!isMafia && !myRole.hasNightAction && (
-                <p className="text-xs text-stone-400 text-center py-2">
-                  No night action required. Wait quietly until dawn.
-                </p>
+                <p className="text-xs text-[#CBBBA0] text-center py-2">{t('noNightWait')}</p>
               )}
             </div>
           )}
@@ -911,10 +909,10 @@ export const GameView: React.FC<GameViewProps> = ({
               <button
                 type="button"
                 onClick={onMayorReveal}
-                className="w-full min-h-[48px] px-4 rounded-xl bg-[#0E4D7B] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#115E96] shadow-md"
+                className="w-full min-h-[48px] px-4 rounded-xl bg-[#0E4D7B] border border-[#D4A853]/40 text-[#F7F0DF] font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#115E96] shadow-md"
               >
-                <Megaphone className="w-4 h-4" />
-                Reveal as Mayor (2× Vote Weight)
+                <Megaphone className="w-4 h-4 shrink-0" />
+                <span>{t('mayorRevealBtn')}</span>
               </button>
             )}
 
@@ -923,14 +921,14 @@ export const GameView: React.FC<GameViewProps> = ({
             <div className={`rounded-2xl border p-4 shadow-md space-y-3 ${surfaceCard}`}>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display font-bold text-sm">
-                  {state.phase === 'REVOTE' ? 'Sudden-Death Revote' : 'Cast Your Verdict'}
+                  {state.phase === 'REVOTE' ? t('suddenDeathRevote') : t('castVerdict')}
                 </h3>
                 <span className={`text-xs ${mutedText}`}>
                   {state.you.voteTargetId === 'SKIP'
-                    ? 'Abstained'
+                    ? t('abstained')
                     : state.you.voteTargetId
-                      ? 'Vote locked'
-                      : 'Select suspect'}
+                      ? t('voteLocked')
+                      : t('selectSuspect')}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -952,17 +950,18 @@ export const GameView: React.FC<GameViewProps> = ({
                         }}
                         className={`min-h-[48px] px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition-colors ${
                           selected
-                            ? 'bg-[#991B1B] border-[#7F1D1D] text-white'
-                            : 'bg-[#EFE6D5] border-[#D8CCB8] text-[#1F1813] hover:bg-[#E5D9C3]'
+                            ? 'bg-[#991B1B] border-[#D4A853] text-[#F7F0DF]'
+                            : 'bg-[#EFE3CA] border-[#CBB07E] text-[#24160E] hover:bg-[#E4D3B2]'
                         }`}
                       >
                         <span className="text-xs font-bold truncate">{p.name}</span>
                         {showVoteStacks && weight > 0 && (
                           <span
-                            className={`font-mono-nums text-xs font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                            dir="ltr"
+                            className={`poker-chip w-6 h-6 rounded-full border-2 border-dashed inline-flex items-center justify-center font-mono-nums text-[10px] font-bold shrink-0 ${
                               selected
-                                ? 'bg-black/25 text-amber-200'
-                                : 'bg-amber-700/15 text-amber-900'
+                                ? 'bg-[#D4A853] border-[#21110B] text-[#1A0E09]'
+                                : 'bg-[#991B1B] border-[#F7F0DF]/75 text-[#F7F0DF]'
                             }`}
                           >
                             {weight}
@@ -980,11 +979,11 @@ export const GameView: React.FC<GameViewProps> = ({
                 }}
                 className={`w-full min-h-[42px] rounded-xl border text-xs font-semibold transition-colors ${
                   state.you.voteTargetId === 'SKIP'
-                    ? 'bg-[#261D17] border-[#261D17] text-[#F5EFE6]'
-                    : 'bg-white/70 border-[#D8CCB8] text-[#5B4B3E] hover:bg-[#EFE6D5]'
+                    ? 'bg-[#21110B] border-[#D4A853]/50 text-[#F7F0DF]'
+                    : 'bg-[#FAF4E8] border-[#CBB07E] text-[#5B412E] hover:bg-[#EFE3CA]'
                 }`}
               >
-                Skip / Abstain Vote
+                {t('skipVote')}
               </button>
             </div>
           )}
@@ -995,11 +994,9 @@ export const GameView: React.FC<GameViewProps> = ({
               {state.hunterPendingPlayerId === state.you.id ? (
                 <>
                   <h3 className="font-display font-bold text-base text-red-600">
-                    Hunter&apos;s Final Shot
+                    {t('hunterShotTitle')}
                   </h3>
-                  <p className={`text-xs ${mutedText}`}>
-                    You were eliminated—choose one living player to take down with you!
-                  </p>
+                  <p className={`text-xs ${mutedText}`}>{t('hunterShotDesc')}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {livingPlayers.map((p) => (
                       <button
@@ -1009,17 +1006,15 @@ export const GameView: React.FC<GameViewProps> = ({
                           soundEngine.playTap();
                           onSubmitHunterShot(p.id);
                         }}
-                        className="min-h-[46px] px-3 rounded-xl border border-red-400 bg-red-900 text-white hover:bg-red-800 text-xs font-bold truncate"
+                        className="min-h-[46px] px-3 rounded-xl border border-[#D4A853]/40 bg-[#991B1B] text-[#F7F0DF] hover:bg-[#B91C1C] text-xs font-bold truncate"
                       >
-                        Shoot {p.name}
+                        {t('shootPrefix')} {p.name}
                       </button>
                     ))}
                   </div>
                 </>
               ) : (
-                <p className="text-sm font-medium text-center py-2">
-                  The fallen Hunter is aiming their parting shot...
-                </p>
+                <p className="text-sm font-medium text-center py-2">{t('hunterAimingWait')}</p>
               )}
             </div>
           )}
@@ -1036,7 +1031,7 @@ export const GameView: React.FC<GameViewProps> = ({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h2 className="font-display font-bold text-sm">
-                Tabletop ({livingPlayers.length} alive)
+                {t('tabletopTitle')} ({t('aliveCount', { n: livingPlayers.length })})
               </h2>
               {seatHintText && (
                 <p className={`text-[11px] font-medium ${mutedText}`}>{seatHintText}</p>
@@ -1045,10 +1040,14 @@ export const GameView: React.FC<GameViewProps> = ({
             <div className={`text-[11px] font-medium ${mutedText}`}>
               {isVotingPhase
                 ? showVoteStacks
-                  ? `Majority: ${majorityNeeded}${state.you.isModeratorOnly && !state.settings.openBallots ? ' · Mod View' : ''}`
-                  : 'Secret ballots'
+                  ? `${t('majorityLabel', { n: majorityNeeded })}${
+                      state.you.isModeratorOnly && !state.settings.openBallots
+                        ? ` · ${t('modViewTag')}`
+                        : ''
+                    }`
+                  : t('secretBallotsTag')
                 : isSpectatorOrMod
-                  ? 'All roles visible'
+                  ? t('allRolesVisible')
                   : ''}
             </div>
           </div>
@@ -1061,7 +1060,8 @@ export const GameView: React.FC<GameViewProps> = ({
             }`}
           >
             {seatedPlayers.map((p) => {
-              const knownRole = p.roleId ? ROLES[p.roleId] : null;
+              const knownRoleCopy = p.roleId ? tRole(p.roleId) : null;
+              const knownPoker = p.roleId ? ROLE_POKER_META[p.roleId] : null;
               const tally = voteByTarget.get(p.id);
               const voteWeight = tally?.weight || 0;
               const voterIds = tally?.voterIds || [];
@@ -1071,15 +1071,15 @@ export const GameView: React.FC<GameViewProps> = ({
 
               const seatClasses = selected
                 ? isNight
-                  ? 'bg-[#7F1D1D]/65 border-[#D4A853] ring-1 ring-[#D4A853]'
+                  ? 'bg-[#7F1D1D]/70 border-[#D4A853] ring-1 ring-[#D4A853]'
                   : 'bg-[#991B1B]/12 border-[#991B1B] ring-1 ring-[#991B1B]'
                 : hasMajority
                   ? isNight
-                    ? 'bg-[#1D1824] border-amber-400/70'
-                    : 'bg-[#F3E5D0] border-[#991B1B]/60'
+                    ? 'bg-[#3B1710] border-[#D4A853]/75'
+                    : 'bg-[#F0DEC0] border-[#991B1B]/65'
                   : isNight
-                    ? 'bg-[#0C101A]/90 border-white/10'
-                    : 'bg-[#F4ECE0] border-[#D8CCB8]';
+                    ? 'bg-[#0B251A]/90 border-[#D4A853]/20'
+                    : 'bg-[#EFE3CA] border-[#CBB07E]';
 
               return (
                 <div
@@ -1110,18 +1110,18 @@ export const GameView: React.FC<GameViewProps> = ({
                       <div
                         className={`relative w-8 h-8 rounded-lg flex items-center justify-center font-mono-nums text-[11px] font-bold shrink-0 border ${
                           !p.alive
-                            ? 'bg-red-950/70 border-red-700/60 text-red-200'
+                            ? 'bg-red-950/75 border-red-700/60 text-red-200'
                             : selected
-                              ? 'bg-[#991B1B] border-red-300 text-white'
+                              ? 'bg-[#991B1B] border-[#D4A853] text-white'
                               : isNight
-                                ? 'bg-[#192033] border-amber-200/20 text-[#E7C679]'
-                                : 'bg-[#261D17] border-[#4A3A2E] text-[#F3EBDC]'
+                                ? 'bg-[#1A0E09] border-[#D4A853]/35 text-[#E7C679]'
+                                : 'bg-[#21110B] border-[#6A4A35] text-[#F7F0DF]'
                         }`}
                       >
                         {!p.alive ? <Skull className="w-3.5 h-3.5" /> : getInitials(p.name)}
                         <span
-                          className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border ${
-                            isNight ? 'border-[#0C101A]' : 'border-[#F4ECE0]'
+                          className={`absolute -bottom-0.5 -end-0.5 w-2.5 h-2.5 rounded-full border ${
+                            isNight ? 'border-[#0B251A]' : 'border-[#EFE3CA]'
                           } ${
                             !p.alive
                               ? 'bg-red-600'
@@ -1143,22 +1143,24 @@ export const GameView: React.FC<GameViewProps> = ({
                           </span>
                           {p.id === state.you.id && (
                             <span className={`text-[10px] font-medium shrink-0 ${mutedText}`}>
-                              (You)
+                              {t('youTag')}
                             </span>
                           )}
                         </div>
                         <div className={`text-[10px] truncate ${mutedText}`}>
-                          {knownRole
-                            ? `${knownRole.name} · ${knownRole.teamLabel}`
+                          {knownRoleCopy && knownPoker
+                            ? `${knownPoker.rank}${knownPoker.suitSymbol} ${knownRoleCopy.name} · ${knownRoleCopy.teamLabel}`
                             : !p.alive
-                              ? `Eliminated${p.eliminatedRound ? ` R${p.eliminatedRound}` : ''}`
+                              ? p.eliminatedRound
+                                ? t('eliminatedRoundTag', { n: p.eliminatedRound })
+                                : t('eliminatedTitle')
                               : p.revealedMayor
-                                ? 'Mayor · 2× Vote'
+                                ? t('mayorDoubleTag')
                                 : p.wonAsJester
-                                  ? 'Jester Won'
+                                  ? t('jesterWonTag')
                                   : p.connected
-                                    ? 'Seated'
-                                    : 'Reconnecting'}
+                                    ? t('seatedTag')
+                                    : t('reconnectingTag')}
                         </div>
                       </div>
                     </div>
@@ -1167,17 +1169,18 @@ export const GameView: React.FC<GameViewProps> = ({
                       {p.revealedMayor && (
                         <Crown
                           className="w-3.5 h-3.5 text-sky-500"
-                          aria-label="Revealed Mayor"
+                          aria-label={t('mayorDoubleTag')}
                         />
                       )}
                       {showVoteStacks && isVotingPhase && voteWeight > 0 && (
                         <span
+                          dir="ltr"
                           className={`font-mono-nums text-[11px] font-bold px-1.5 py-0.5 rounded ${
                             hasMajority
-                              ? 'bg-[#991B1B] text-white'
+                              ? 'bg-[#991B1B] text-[#F7F0DF]'
                               : isNight
-                                ? 'bg-amber-400/20 text-amber-200'
-                                : 'bg-amber-700/15 text-amber-900'
+                                ? 'bg-[#D4A853]/25 text-[#E7C679]'
+                                : 'bg-[#991B1B]/15 text-[#7F1D1D]'
                           }`}
                         >
                           {voteWeight}/{majorityNeeded}
@@ -1199,24 +1202,33 @@ export const GameView: React.FC<GameViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Live Stacked Voter Chips (Open Ballots / Mod View) */}
+                  {/* Poker-Chip Vote Tokens (Open Ballots / Mod View) */}
                   {showVoteStacks && isVotingPhase && voterIds.length > 0 && (
-                    <div className="mt-2 pt-1.5 border-t border-black/10 dark:border-white/10 flex flex-wrap gap-1">
+                    <div
+                      className={`mt-2 pt-2 border-t flex flex-wrap gap-1.5 ${
+                        isNight ? 'border-[#D4A853]/15' : 'border-[#CBB07E]/70'
+                      }`}
+                    >
                       {voterIds.map((vid) => {
                         const voter = playerById.get(vid);
                         if (!voter) return null;
                         return (
                           <span
                             key={vid}
-                            title={`${voter.name}${voter.revealedMayor ? ' (2× Mayor)' : ''}`}
-                            className={`animate-vote-chip inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded font-mono-nums text-[10px] font-bold ${
-                              isNight
-                                ? 'bg-amber-300/15 text-amber-200 border border-amber-300/25'
-                                : 'bg-[#261D17]/10 text-[#261D17] border border-[#261D17]/20'
+                            dir="ltr"
+                            title={`${voter.name}${voter.revealedMayor ? ' (2×)' : ''}`}
+                            className={`poker-chip animate-vote-chip relative w-7 h-7 rounded-full border-2 border-dashed inline-flex items-center justify-center font-mono-nums text-[10px] font-bold select-none ${
+                              voter.revealedMayor
+                                ? 'bg-[#D4A853] border-[#21110B] text-[#1A0E09]'
+                                : 'bg-[#991B1B] border-[#F7F0DF]/80 text-[#F7F0DF]'
                             }`}
                           >
                             {getInitials(voter.name)}
-                            {voter.revealedMayor ? '·2×' : ''}
+                            {voter.revealedMayor && (
+                              <span className="absolute -top-1 -right-1 px-1 rounded-full bg-[#21110B] text-[#E7C679] text-[8px] leading-tight font-bold">
+                                2×
+                              </span>
+                            )}
                           </span>
                         );
                       })}
@@ -1237,7 +1249,7 @@ export const GameView: React.FC<GameViewProps> = ({
           >
             <div
               className={`flex items-center justify-between gap-2 pb-3 border-b shrink-0 ${
-                isNight ? 'border-white/10' : 'border-[#E4D8C3]'
+                isNight ? 'border-[#D4A853]/20' : 'border-[#CBB07E]'
               }`}
             >
               <div className="flex items-center gap-1">
@@ -1249,11 +1261,6 @@ export const GameView: React.FC<GameViewProps> = ({
                   })
                   .map((ch) => {
                     const canWrite = state.allowedChatChannels.includes(ch);
-                    const labels: Record<ChatChannel, string> = {
-                      day: 'Day',
-                      mafia: 'Mafia',
-                      dead: 'Dead',
-                    };
                     return (
                       <button
                         key={ch}
@@ -1262,29 +1269,29 @@ export const GameView: React.FC<GameViewProps> = ({
                         className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                           activeChannel === ch
                             ? ch === 'mafia'
-                              ? 'bg-[#991B1B] text-white'
+                              ? 'bg-[#991B1B] text-[#F7F0DF]'
                               : ch === 'dead'
-                                ? 'bg-violet-800 text-white'
+                                ? 'bg-violet-900 text-[#F7F0DF]'
                                 : isNight
-                                  ? 'bg-[#D4A853] text-[#14110B]'
-                                  : 'bg-[#261D17] text-[#F5EFE6]'
+                                  ? 'bg-[#D4A853] text-[#1A0E09]'
+                                  : 'bg-[#21110B] text-[#F7F0DF]'
                             : isNight
-                              ? 'text-stone-400 hover:bg-white/5'
-                              : 'text-[#6E5D4F] hover:bg-[#EFE6D5]'
+                              ? 'text-[#CBBBA0] hover:bg-white/5'
+                              : 'text-[#6B503B] hover:bg-[#E4D3B2]'
                         }`}
                       >
-                        {labels[ch]}
-                        {!canWrite ? ' (Read)' : ''}
+                        {channelLabel(ch)}
+                        {!canWrite ? ` ${t('readOnlyTag')}` : ''}
                       </button>
                     );
                   })}
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-3 space-y-2 text-xs pr-1">
+            <div className="flex-1 overflow-y-auto py-3 space-y-2 text-xs pe-1">
               {state.chatMessages.filter((m) => m.channel === activeChannel).length === 0 ? (
                 <p className={`text-center py-8 ${mutedText}`}>
-                  No messages in {activeChannel} chat yet.
+                  {t('noMessagesYet', { channel: channelLabel(activeChannel) })}
                 </p>
               ) : (
                 state.chatMessages
@@ -1292,7 +1299,7 @@ export const GameView: React.FC<GameViewProps> = ({
                   .map((m) => (
                     <div key={m.id} className="leading-relaxed">
                       <span className="font-bold">{m.senderName}: </span>
-                      <span className={isNight ? 'text-stone-300' : 'text-[#3A2E25]'}>
+                      <span className={isNight ? 'text-[#EFE6D2]' : 'text-[#3A2417]'}>
                         {m.text}
                       </span>
                     </div>
@@ -1306,30 +1313,32 @@ export const GameView: React.FC<GameViewProps> = ({
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder={`Message ${activeChannel} chat...`}
+                  placeholder={t('messagePlaceholder', {
+                    channel: channelLabel(activeChannel),
+                  })}
                   maxLength={280}
                   className={`flex-1 min-h-[44px] px-3.5 rounded-xl border text-sm focus:outline-none ${
                     isNight
-                      ? 'bg-[#0B0E16] border-white/10 text-white focus:border-[#D4A853]'
-                      : 'bg-[#F3EBDC] border-[#CBBBA0] text-[#1F1813] focus:border-[#7F1D1D]'
+                      ? 'bg-[#0B251A] border-[#D4A853]/25 text-[#F7F0DF] focus:border-[#D4A853]'
+                      : 'bg-[#FAF4E8] border-[#C4A876] text-[#24160E] focus:border-[#991B1B]'
                   }`}
                 />
                 <button
                   type="submit"
-                  className={`min-h-[44px] px-4 rounded-xl text-xs font-bold ${
+                  className={`min-h-[44px] px-4 rounded-xl text-xs font-bold whitespace-nowrap ${
                     isNight
-                      ? 'bg-[#D4A853] text-[#14110B] hover:bg-[#E2BA6A]'
-                      : 'bg-[#991B1B] text-white hover:bg-[#B91C1C]'
+                      ? 'bg-[#D4A853] text-[#1A0E09] hover:bg-[#E2BA6A]'
+                      : 'bg-[#991B1B] text-[#F7F0DF] hover:bg-[#B91C1C]'
                   }`}
                 >
-                  Send
+                  {t('send')}
                 </button>
               </form>
             ) : (
               <div className={`pt-2 text-[11px] text-center ${mutedText}`}>
                 {state.phase === 'NIGHT' && !isMafia && state.you.alive
-                  ? 'Day chat is silenced while the city sleeps.'
-                  : 'Read-only in this channel right now.'}
+                  ? t('dayChatSilenced')
+                  : t('readOnlyNow')}
               </div>
             )}
           </section>
@@ -1341,8 +1350,8 @@ export const GameView: React.FC<GameViewProps> = ({
           state.settings.inPersonMode ? 'grid-cols-2' : 'grid-cols-3'
         } ${
           isNight
-            ? 'bg-[#070910]/95 border-amber-200/15 text-stone-400'
-            : 'bg-[#F3EBDC]/95 border-[#D8CCB8] text-[#6E5D4F]'
+            ? 'bg-[#190D08]/95 border-[#D4A853]/25 text-[#CBBBA0]'
+            : 'bg-[#EFE3CA]/95 border-[#C4A876] text-[#6B503B]'
         }`}
         aria-label="Match sections"
       >
@@ -1350,32 +1359,34 @@ export const GameView: React.FC<GameViewProps> = ({
           type="button"
           onClick={() => setMobileTab('stage')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
-            mobileTab === 'stage' ? (isNight ? 'text-[#D4A853]' : 'text-[#991B1B]') : ''
+            mobileTab === 'stage' ? (isNight ? 'text-[#E7C679]' : 'text-[#991B1B]') : ''
           }`}
         >
           <Sparkles className="w-5 h-5" />
-          <span>Table</span>
+          <span>{t('tabTable')}</span>
         </button>
         <button
           type="button"
           onClick={() => setMobileTab('players')}
           className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
-            mobileTab === 'players' ? (isNight ? 'text-[#D4A853]' : 'text-[#991B1B]') : ''
+            mobileTab === 'players' ? (isNight ? 'text-[#E7C679]' : 'text-[#991B1B]') : ''
           }`}
         >
           <Users className="w-5 h-5" />
-          <span>Seats ({livingPlayers.length})</span>
+          <span>
+            {t('tabSeats')} ({livingPlayers.length})
+          </span>
         </button>
         {!state.settings.inPersonMode && (
           <button
             type="button"
             onClick={() => setMobileTab('chat')}
             className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
-              mobileTab === 'chat' ? (isNight ? 'text-[#D4A853]' : 'text-[#991B1B]') : ''
+              mobileTab === 'chat' ? (isNight ? 'text-[#E7C679]' : 'text-[#991B1B]') : ''
             }`}
           >
             <MessageSquare className="w-5 h-5" />
-            <span>Chat</span>
+            <span>{t('tabChat')}</span>
           </button>
         )}
       </nav>

@@ -6,13 +6,15 @@ import {
   buildPresetRoleCounts,
   createDefaultSettings,
   randomizeRoleCounts,
-  validateRoleSetup,
+  validateRoleSetupLocalized,
 } from '../shared/roles.ts';
+import { createMsg } from '../shared/i18n.ts';
 import type {
   ChatChannel,
   ChatMessage,
   ClientGameState,
   GameSettings,
+  LocalizedMessage,
   Phase,
   PublicPlayerView,
   RoleId,
@@ -42,6 +44,7 @@ interface ServerPlayer {
   voteTargetId: TargetChoice;
   blockedThisNight: boolean;
   abilityResult: string | null;
+  abilityResultMsg: LocalizedMessage | null;
   readyForNight: boolean;
   privateEffects: VisualEffectEvent[];
 }
@@ -61,6 +64,7 @@ interface RoomState {
   pendingHunterQueue: string[];
   hunterReturnTarget: 'DAY_DISCUSSION' | 'NIGHT' | null;
   publicAnnouncements: string[];
+  publicAnnouncementMsgs: LocalizedMessage[];
   publicEffects: VisualEffectEvent[];
   chatMessages: ChatMessage[];
   winners: WinnerSummary | null;
@@ -126,8 +130,23 @@ export class GameEngine {
     ws.send(JSON.stringify(payload));
   }
 
-  private sendError(ws: WebSocket, message: string): void {
-    this.send(ws, { type: 'error', message });
+  private sendError(ws: WebSocket, message: string, msg?: LocalizedMessage): void {
+    this.send(ws, { type: 'error', message, msg });
+  }
+
+  private setRoomAnnouncements(room: RoomState, msgs: LocalizedMessage[]): void {
+    room.publicAnnouncementMsgs = msgs;
+    room.publicAnnouncements = msgs.map((m) => m.text);
+  }
+
+  private pushRoomAnnouncement(room: RoomState, msg: LocalizedMessage): void {
+    room.publicAnnouncementMsgs.push(msg);
+    room.publicAnnouncements.push(msg.text);
+  }
+
+  private unshiftRoomAnnouncement(room: RoomState, msg: LocalizedMessage): void {
+    room.publicAnnouncementMsgs.unshift(msg);
+    room.publicAnnouncements.unshift(msg.text);
   }
 
   private getActivePlayers(room: RoomState): ServerPlayer[] {
@@ -205,6 +224,7 @@ export class GameEngine {
       voteTargetId: null,
       blockedThisNight: false,
       abilityResult: null,
+      abilityResultMsg: null,
       readyForNight: false,
       privateEffects: [],
     };
@@ -224,6 +244,7 @@ export class GameEngine {
       pendingHunterQueue: [],
       hunterReturnTarget: null,
       publicAnnouncements: [],
+      publicAnnouncementMsgs: [],
       publicEffects: [],
       chatMessages: [],
       winners: null,
@@ -247,7 +268,8 @@ export class GameEngine {
     const roomCode = rawRoomCode.trim().toUpperCase();
     const room = this.rooms.get(roomCode);
     if (!room) {
-      this.sendError(ws, `Room "${roomCode}" not found.`);
+      const msg = createMsg('room_not_found', `Room "${roomCode}" not found.`, { code: roomCode });
+      this.sendError(ws, msg.text, msg);
       return;
     }
     room.lastActivityAt = Date.now();
@@ -274,7 +296,11 @@ export class GameEngine {
     }
 
     if (room.phase !== 'LOBBY') {
-      this.sendError(ws, 'This match has already started. Reconnect from your original tab to rejoin.');
+      const msg = createMsg(
+        'match_already_started',
+        'This match has already started. Reconnect from your original tab to rejoin.'
+      );
+      this.sendError(ws, msg.text, msg);
       return;
     }
 
@@ -308,6 +334,7 @@ export class GameEngine {
       voteTargetId: null,
       blockedThisNight: false,
       abilityResult: null,
+      abilityResultMsg: null,
       readyForNight: false,
       privateEffects: [],
     });
@@ -434,7 +461,8 @@ export class GameEngine {
     const target = room.players[targetIndex];
 
     if (target.socket) {
-      this.send(target.socket, { type: 'kicked', reason: 'You were removed from the room by the Host.' });
+      const kickMsg = createMsg('kicked_by_host', 'You were removed from the room by the Host.');
+      this.send(target.socket, { type: 'kicked', reason: kickMsg.text, msg: kickMsg });
       this.socketIndex.delete(target.socket);
       try {
         target.socket.close();
@@ -453,8 +481,16 @@ export class GameEngine {
       if (target.alive && !target.isModeratorOnly) {
         target.alive = false;
         target.eliminatedRound = room.round;
-        room.publicAnnouncements.push(`${target.name} was removed from the match by the Host.`);
-        this.addTimeline(room, 'system', `${target.name} was kicked by Host.`);
+        this.pushRoomAnnouncement(
+          room,
+          createMsg('player_removed_by_host', `${target.name} was removed from the match by the Host.`, {
+            name: target.name,
+          })
+        );
+        const tlMsg = createMsg('timeline_player_kicked', `${target.name} was kicked by Host.`, {
+          name: target.name,
+        });
+        this.addTimeline(room, 'system', tlMsg.text, { summaryMsg: tlMsg });
         if (room.phase === 'HUNTER_REVENGE' && room.pendingHunterQueue[0] === target.id) {
           room.pendingHunterQueue.shift();
           this.afterHunterRevenge(room);
@@ -473,9 +509,9 @@ export class GameEngine {
     const { room } = ctx;
 
     const activePlayers = this.getActivePlayers(room);
-    const errors = validateRoleSetup(activePlayers.length, room.settings.roleCounts);
+    const errors = validateRoleSetupLocalized(activePlayers.length, room.settings.roleCounts);
     if (errors.length > 0) {
-      this.sendError(ws, errors[0]);
+      this.sendError(ws, errors[0].text, errors[0]);
       return;
     }
 
@@ -501,6 +537,7 @@ export class GameEngine {
       p.voteTargetId = null;
       p.blockedThisNight = false;
       p.abilityResult = null;
+      p.abilityResultMsg = null;
       p.readyForNight = false;
       p.privateEffects = [];
     }
@@ -515,7 +552,12 @@ export class GameEngine {
     room.winners = null;
     room.timeline = [];
     room.chatMessages = [];
-    room.publicAnnouncements = ['Roles have been dealt secretly. Tap your card to reveal it, then hide it again.'];
+    this.setRoomAnnouncements(room, [
+      createMsg(
+        'roles_dealt_announce',
+        'Roles have been dealt secretly. Tap your card to reveal it, then hide it again.'
+      ),
+    ]);
     room.publicEffects = [];
     room.revoteCandidates = [];
     room.lastWordsSpeakerId = null;
@@ -524,7 +566,8 @@ export class GameEngine {
     room.phase = 'ROLE_REVEAL';
     this.setPhaseTimer(room, 18);
 
-    this.addTimeline(room, 'system', 'Match started and secret roles were dealt.');
+    const startTl = createMsg('timeline_match_started', 'Match started and secret roles were dealt.');
+    this.addTimeline(room, 'system', startTl.text, { summaryMsg: startTl });
     this.broadcastRoomState(room);
   }
 
@@ -661,8 +704,21 @@ export class GameEngine {
     }
 
     player.revealedMayor = true;
-    room.publicAnnouncements.unshift(`${player.name} revealed as the Mayor! Their vote now counts double.`);
-    this.addTimeline(room, 'reveal', `${player.name} revealed publicly as Mayor.`, {
+    this.unshiftRoomAnnouncement(
+      room,
+      createMsg(
+        'mayor_revealed_announce',
+        `${player.name} revealed as the Mayor! Their vote now counts double.`,
+        { name: player.name }
+      )
+    );
+    const mayorTl = createMsg(
+      'timeline_mayor_revealed',
+      `${player.name} revealed publicly as Mayor.`,
+      { name: player.name }
+    );
+    this.addTimeline(room, 'reveal', mayorTl.text, {
+      summaryMsg: mayorTl,
       actorName: player.name,
       actorRoleId: 'mayor',
     });
@@ -758,6 +814,7 @@ export class GameEngine {
     room.remainingMsWhenPaused = null;
     room.winners = null;
     room.publicAnnouncements = [];
+    room.publicAnnouncementMsgs = [];
     room.publicEffects = [];
     room.revoteCandidates = [];
     room.lastWordsSpeakerId = null;
@@ -775,6 +832,7 @@ export class GameEngine {
       p.voteTargetId = null;
       p.blockedThisNight = false;
       p.abilityResult = null;
+      p.abilityResultMsg = null;
       p.readyForNight = false;
       p.privateEffects = [];
     }
@@ -849,7 +907,14 @@ export class GameEngine {
         const hunterId = room.pendingHunterQueue.shift();
         const hunter = room.players.find((p) => p.id === hunterId);
         if (hunter) {
-          room.publicAnnouncements.push(`${hunter.name} held their fire before falling.`);
+          this.pushRoomAnnouncement(
+            room,
+            createMsg(
+              'hunter_held_fire_announce',
+              `${hunter.name} held their fire before falling.`,
+              { name: hunter.name }
+            )
+          );
         }
         this.afterHunterRevenge(room);
         break;
@@ -862,7 +927,13 @@ export class GameEngine {
   private enterNight(room: RoomState): void {
     room.phase = 'NIGHT';
     room.fastForwardScheduled = false;
-    room.publicAnnouncements = [`Night ${room.round} falls over the city. Special roles, choose your targets.`];
+    this.setRoomAnnouncements(room, [
+      createMsg(
+        'night_falls_announce',
+        `Night ${room.round} falls over the city. Special roles, choose your targets.`,
+        { round: room.round }
+      ),
+    ]);
     room.publicEffects = [];
     room.revoteCandidates = [];
     room.lastWordsSpeakerId = null;
@@ -872,6 +943,7 @@ export class GameEngine {
       p.voteTargetId = null;
       p.blockedThisNight = false;
       p.abilityResult = null;
+      p.abilityResultMsg = null;
       p.privateEffects = [];
     }
     this.setPhaseTimer(room, room.settings.nightSec);
@@ -899,15 +971,26 @@ export class GameEngine {
       const bp = living.find((p) => p.id === blockedId);
       if (bp) {
         bp.blockedThisNight = true;
-        bp.abilityResult = 'You were blocked by an Escort last night — your action failed.';
+        const blockResultMsg = createMsg(
+          'blocked_by_escort_result',
+          'You were blocked by an Escort last night — your action failed.'
+        );
+        bp.abilityResult = blockResultMsg.text;
+        bp.abilityResultMsg = blockResultMsg;
+        const fxBlockMsg = createMsg('fx_blocked_by_escort', 'Blocked by Escort');
         bp.privateEffects.push({
           id: makeId('fx'),
           type: 'stop',
           targetPlayerId: bp.id,
           targetPlayerName: bp.name,
-          label: 'Blocked by Escort',
+          label: fxBlockMsg.text,
+          labelMsg: fxBlockMsg,
         });
-        this.addTimeline(room, 'block', `Escort blocked ${bp.name}.`, {
+        const tlBlockMsg = createMsg('timeline_escort_blocked', `Escort blocked ${bp.name}.`, {
+          target: bp.name,
+        });
+        this.addTimeline(room, 'block', tlBlockMsg.text, {
+          summaryMsg: tlBlockMsg,
           targetName: bp.name,
           targetRoleId: bp.roleId,
         });
@@ -920,7 +1003,13 @@ export class GameEngine {
         const target = living.find((t) => t.id === p.nightTargetId);
         if (target) {
           framedIds.add(target.id);
-          this.addTimeline(room, 'frame', `${p.name} (Framer) framed ${target.name}.`, {
+          const tlFrameMsg = createMsg(
+            'timeline_framer_framed',
+            `${p.name} (Framer) framed ${target.name}.`,
+            { actor: p.name, target: target.name }
+          );
+          this.addTimeline(room, 'frame', tlFrameMsg.text, {
+            summaryMsg: tlFrameMsg,
             actorName: p.name,
             actorRoleId: 'framer',
             targetName: target.name,
@@ -936,7 +1025,13 @@ export class GameEngine {
         const target = living.find((t) => t.id === p.nightTargetId);
         if (target) {
           healedIds.add(target.id);
-          this.addTimeline(room, 'protect', `${p.name} (Doctor) treated ${target.name}.`, {
+          const tlDocMsg = createMsg(
+            'timeline_doctor_treated',
+            `${p.name} (Doctor) treated ${target.name}.`,
+            { actor: p.name, target: target.name }
+          );
+          this.addTimeline(room, 'protect', tlDocMsg.text, {
+            summaryMsg: tlDocMsg,
             actorName: p.name,
             actorRoleId: 'doctor',
             targetName: target.name,
@@ -948,7 +1043,13 @@ export class GameEngine {
         const target = living.find((t) => t.id === p.nightTargetId);
         if (target) {
           guardedBy.set(target.id, p.id);
-          this.addTimeline(room, 'protect', `${p.name} (Bodyguard) guarded ${target.name}.`, {
+          const tlBgMsg = createMsg(
+            'timeline_bodyguard_guarded',
+            `${p.name} (Bodyguard) guarded ${target.name}.`,
+            { actor: p.name, target: target.name }
+          );
+          this.addTimeline(room, 'protect', tlBgMsg.text, {
+            summaryMsg: tlBgMsg,
             actorName: p.name,
             actorRoleId: 'bodyguard',
             targetName: target.name,
@@ -961,6 +1062,7 @@ export class GameEngine {
     // 4. Kills (Mafia, Vigilante, Serial Killer)
     interface Attack {
       attackerId: string;
+      attackerKey: 'mafia' | 'vigilante' | 'serial_killer';
       attackerLabel: string;
       targetId: string;
     }
@@ -1003,6 +1105,7 @@ export class GameEngine {
       if (mafiaTargetId) {
         attacks.push({
           attackerId: unblockedMafia[0].id,
+          attackerKey: 'mafia',
           attackerLabel: 'Mafia',
           targetId: mafiaTargetId,
         });
@@ -1019,6 +1122,7 @@ export class GameEngine {
         p.vigilanteShotsLeft = 0;
         attacks.push({
           attackerId: p.id,
+          attackerKey: 'vigilante',
           attackerLabel: 'Vigilante',
           targetId: p.nightTargetId,
         });
@@ -1026,6 +1130,7 @@ export class GameEngine {
       if (p.roleId === 'serial_killer' && !blockedIds.has(p.id) && isTargetPlayer(p.nightTargetId)) {
         attacks.push({
           attackerId: p.id,
+          attackerKey: 'serial_killer',
           attackerLabel: 'Serial Killer',
           targetId: p.nightTargetId,
         });
@@ -1033,8 +1138,8 @@ export class GameEngine {
     }
 
     const diedTonightIds = new Set<string>();
-    const savedAnnouncements: string[] = [];
-    const deathAnnouncements: string[] = [];
+    const savedAnnouncementMsgs: LocalizedMessage[] = [];
+    const deathAnnouncementMsgs: LocalizedMessage[] = [];
     const effects: VisualEffectEvent[] = [];
 
     for (const atk of attacks) {
@@ -1045,67 +1150,96 @@ export class GameEngine {
       if (guardId && guardId !== atk.attackerId) {
         const guard = living.find((g) => g.id === guardId);
         if (guard) {
+          const fxBgMsg = createMsg(
+            'fx_bodyguard_intercepted',
+            `Bodyguard intercepted an attack on ${target.name}`,
+            { target: target.name }
+          );
           effects.push({
             id: makeId('fx'),
             type: 'shield',
             targetPlayerId: target.id,
             targetPlayerName: target.name,
-            label: `Bodyguard intercepted an attack on ${target.name}`,
+            label: fxBgMsg.text,
+            labelMsg: fxBgMsg,
           });
           if (healedIds.has(guard.id)) {
-            savedAnnouncements.push('Someone was shielded from a deadly strike in the night.');
-            this.addTimeline(
-              room,
-              'protect',
-              `${guard.name} (Bodyguard) intercepted ${atk.attackerLabel}'s attack on ${target.name} and survived via Doctor heal.`
+            savedAnnouncementMsgs.push(
+              createMsg(
+                'saved_night_strike_announce',
+                'Someone was shielded from a deadly strike in the night.'
+              )
             );
+            const tlBgSaved = createMsg(
+              'timeline_bodyguard_saved',
+              `${guard.name} (Bodyguard) intercepted ${atk.attackerLabel}'s attack on ${target.name} and survived via Doctor heal.`,
+              { actor: guard.name, attackerKey: atk.attackerKey, target: target.name }
+            );
+            this.addTimeline(room, 'protect', tlBgSaved.text, { summaryMsg: tlBgSaved });
           } else if (!diedTonightIds.has(guard.id)) {
             diedTonightIds.add(guard.id);
-            this.addTimeline(
-              room,
-              'kill',
+            const tlBgDied = createMsg(
+              'timeline_bodyguard_died',
               `${guard.name} (Bodyguard) died intercepting ${atk.attackerLabel}'s attack on ${target.name}.`,
-              {
-                actorName: atk.attackerLabel,
-                targetName: guard.name,
-                targetRoleId: guard.roleId,
-              }
+              { actor: guard.name, attackerKey: atk.attackerKey, target: target.name }
             );
+            this.addTimeline(room, 'kill', tlBgDied.text, {
+              summaryMsg: tlBgDied,
+              actorName: atk.attackerLabel,
+              targetName: guard.name,
+              targetRoleId: guard.roleId,
+            });
           }
           continue;
         }
       }
 
       if (healedIds.has(target.id)) {
+        const fxDocMsg = createMsg('fx_doctor_saved', 'A Doctor saved a player tonight');
         effects.push({
           id: makeId('fx'),
           type: 'shield',
           targetPlayerId: target.id,
           targetPlayerName: target.name,
-          label: 'A Doctor saved a player tonight',
+          label: fxDocMsg.text,
+          labelMsg: fxDocMsg,
         });
-        savedAnnouncements.push('A Doctor intervened just in time—someone survived an attack tonight.');
-        this.addTimeline(
-          room,
-          'protect',
-          `Doctor saved ${target.name} from ${atk.attackerLabel}'s attack.`,
-          { targetName: target.name, targetRoleId: target.roleId }
+        savedAnnouncementMsgs.push(
+          createMsg(
+            'doctor_saved_announce',
+            'A Doctor intervened just in time—someone survived an attack tonight.'
+          )
         );
+        const tlDocSaved = createMsg(
+          'timeline_doctor_saved',
+          `Doctor saved ${target.name} from ${atk.attackerLabel}'s attack.`,
+          { target: target.name, attackerKey: atk.attackerKey }
+        );
+        this.addTimeline(room, 'protect', tlDocSaved.text, {
+          summaryMsg: tlDocSaved,
+          targetName: target.name,
+          targetRoleId: target.roleId,
+        });
         continue;
       }
 
       if (!diedTonightIds.has(target.id)) {
         diedTonightIds.add(target.id);
-        this.addTimeline(
-          room,
-          'kill',
+        const tlKill = createMsg(
+          'timeline_killed_by',
           `${target.name} (${ROLES[target.roleId!].name}) was killed by ${atk.attackerLabel}.`,
           {
-            actorName: atk.attackerLabel,
-            targetName: target.name,
-            targetRoleId: target.roleId,
+            target: target.name,
+            targetRoleId: target.roleId || 'vanilla',
+            attackerKey: atk.attackerKey,
           }
         );
+        this.addTimeline(room, 'kill', tlKill.text, {
+          summaryMsg: tlKill,
+          actorName: atk.attackerLabel,
+          targetName: target.name,
+          targetRoleId: target.roleId,
+        });
       }
     }
 
@@ -1117,52 +1251,72 @@ export class GameEngine {
           const isMafiaTeam = ROLES[target.roleId].team === 'mafia';
           const appearsGuilty =
             framedIds.has(target.id) || (isMafiaTeam && target.roleId !== 'godfather');
-          p.abilityResult = `${target.name} investigated: ${
-            appearsGuilty ? 'GUILTY (Mafia)' : 'INNOCENT (Not Mafia)'
-          }.`;
+          const resMsg = appearsGuilty
+            ? createMsg(
+                'detective_guilty_result',
+                `${target.name} investigated: GUILTY (Mafia).`,
+                { target: target.name }
+              )
+            : createMsg(
+                'detective_innocent_result',
+                `${target.name} investigated: INNOCENT (Not Mafia).`,
+                { target: target.name }
+              );
+          p.abilityResult = resMsg.text;
+          p.abilityResultMsg = resMsg;
           p.privateEffects.push({
             id: makeId('fx'),
             type: 'lens',
             targetPlayerId: target.id,
             targetPlayerName: target.name,
-            label: p.abilityResult,
+            label: resMsg.text,
+            labelMsg: resMsg,
           });
-          this.addTimeline(
-            room,
-            'investigate',
+          const tlDet = createMsg(
+            'timeline_detective_check',
             `${p.name} (Detective) checked ${target.name} -> ${appearsGuilty ? 'Guilty' : 'Innocent'}.`,
-            {
-              actorName: p.name,
-              actorRoleId: 'detective',
-              targetName: target.name,
-              targetRoleId: target.roleId,
-            }
+            { actor: p.name, target: target.name, guilty: appearsGuilty ? 1 : 0 }
           );
+          this.addTimeline(room, 'investigate', tlDet.text, {
+            summaryMsg: tlDet,
+            actorName: p.name,
+            actorRoleId: 'detective',
+            targetName: target.name,
+            targetRoleId: target.roleId,
+          });
         }
       }
       if (p.roleId === 'consigliere' && !blockedIds.has(p.id) && isTargetPlayer(p.nightTargetId)) {
         const target = living.find((t) => t.id === p.nightTargetId);
         if (target && target.roleId) {
           const roleName = ROLES[target.roleId].name;
-          p.abilityResult = `${target.name} is the ${roleName}.`;
+          const resMsg = createMsg(
+            'consigliere_result',
+            `${target.name} is the ${roleName}.`,
+            { target: target.name, roleId: target.roleId }
+          );
+          p.abilityResult = resMsg.text;
+          p.abilityResultMsg = resMsg;
           p.privateEffects.push({
             id: makeId('fx'),
             type: 'lens',
             targetPlayerId: target.id,
             targetPlayerName: target.name,
-            label: p.abilityResult,
+            label: resMsg.text,
+            labelMsg: resMsg,
           });
-          this.addTimeline(
-            room,
-            'investigate',
+          const tlCons = createMsg(
+            'timeline_consigliere_check',
             `${p.name} (Consigliere) uncovered ${target.name} as ${roleName}.`,
-            {
-              actorName: p.name,
-              actorRoleId: 'consigliere',
-              targetName: target.name,
-              targetRoleId: target.roleId,
-            }
+            { actor: p.name, target: target.name, roleId: target.roleId }
           );
+          this.addTimeline(room, 'investigate', tlCons.text, {
+            summaryMsg: tlCons,
+            actorName: p.name,
+            actorRoleId: 'consigliere',
+            targetName: target.name,
+            targetRoleId: target.roleId,
+          });
         }
       }
     }
@@ -1177,25 +1331,43 @@ export class GameEngine {
         room.settings.revealOnDeath && deadPlayer.roleId
           ? ` They were the ${ROLES[deadPlayer.roleId].name}.`
           : '';
-      deathAnnouncements.push(`${deadPlayer.name} did not survive the night.${roleNote}`);
+      const dawnMsg =
+        room.settings.revealOnDeath && deadPlayer.roleId
+          ? createMsg(
+              'dawn_died_reveal',
+              `${deadPlayer.name} did not survive the night.${roleNote}`,
+              { name: deadPlayer.name, roleId: deadPlayer.roleId }
+            )
+          : createMsg(
+              'dawn_died_no_reveal',
+              `${deadPlayer.name} did not survive the night.`,
+              { name: deadPlayer.name }
+            );
+      deathAnnouncementMsgs.push(dawnMsg);
+      const fxElim = createMsg('fx_eliminated', `${deadPlayer.name} was eliminated`, {
+        name: deadPlayer.name,
+      });
       effects.push({
         id: makeId('fx'),
         type: 'death',
         targetPlayerId: deadPlayer.id,
         targetPlayerName: deadPlayer.name,
         revealedRoleId: room.settings.revealOnDeath ? deadPlayer.roleId : null,
-        label: `${deadPlayer.name} was eliminated`,
+        label: fxElim.text,
+        labelMsg: fxElim,
       });
       if (deadPlayer.roleId === 'hunter') {
         room.pendingHunterQueue.push(deadPlayer.id);
       }
     }
 
-    if (deathAnnouncements.length === 0 && savedAnnouncements.length === 0) {
-      deathAnnouncements.push('Dawn breaks peacefully—everyone survived the night.');
+    if (deathAnnouncementMsgs.length === 0 && savedAnnouncementMsgs.length === 0) {
+      deathAnnouncementMsgs.push(
+        createMsg('dawn_peaceful', 'Dawn breaks peacefully—everyone survived the night.')
+      );
     }
 
-    room.publicAnnouncements = [...deathAnnouncements, ...savedAnnouncements];
+    this.setRoomAnnouncements(room, [...deathAnnouncementMsgs, ...savedAnnouncementMsgs]);
     room.publicEffects = effects;
 
     if (room.pendingHunterQueue.length === 0 && this.checkWinCondition(room)) {
@@ -1216,7 +1388,13 @@ export class GameEngine {
     room.phase = 'DAY_DISCUSSION';
     room.fastForwardScheduled = false;
     room.publicEffects = [];
-    room.publicAnnouncements = [`Day ${room.round} discussion has begun. Share clues and debate suspects.`];
+    this.setRoomAnnouncements(room, [
+      createMsg(
+        'day_discussion_announce',
+        `Day ${room.round} discussion has begun. Share clues and debate suspects.`,
+        { round: room.round }
+      ),
+    ]);
     this.setPhaseTimer(room, room.settings.discussionSec);
     this.broadcastRoomState(room);
   }
@@ -1228,7 +1406,9 @@ export class GameEngine {
     for (const p of room.players) {
       p.voteTargetId = null;
     }
-    room.publicAnnouncements = ['Voting is open. Cast your vote to eliminate or skip.'];
+    this.setRoomAnnouncements(room, [
+      createMsg('day_voting_announce', 'Voting is open. Cast your vote to eliminate or skip.'),
+    ]);
     this.setPhaseTimer(room, room.settings.votingSec);
     this.broadcastRoomState(room);
   }
@@ -1253,11 +1433,18 @@ export class GameEngine {
     room.fastForwardScheduled = false;
     const tallies = this.computeVotes(room);
     if (tallies.length === 0) {
-      room.publicAnnouncements = ['No votes were cast against any suspect. No one was eliminated today.'];
+      this.setRoomAnnouncements(room, [
+        createMsg(
+          'no_votes_announce',
+          'No votes were cast against any suspect. No one was eliminated today.'
+        ),
+      ]);
+      const fxNoElim = createMsg('fx_no_elimination', 'No elimination today');
       room.publicEffects = [
-        { id: makeId('fx'), type: 'gavel', label: 'No elimination today' },
+        { id: makeId('fx'), type: 'gavel', label: fxNoElim.text, labelMsg: fxNoElim },
       ];
-      this.addTimeline(room, 'vote', 'Day vote ended with no elimination.');
+      const tlNoElim = createMsg('timeline_no_elimination', 'Day vote ended with no elimination.');
+      this.addTimeline(room, 'vote', tlNoElim.text, { summaryMsg: tlNoElim });
       this.startNextNightRound(room);
       return;
     }
@@ -1274,8 +1461,17 @@ export class GameEngine {
           .map((id) => room.players.find((p) => p.id === id)?.name)
           .filter(Boolean)
           .join(' & ');
-        room.publicAnnouncements = [`Tie vote between ${names}! Brief sudden-death revote begins now.`];
-        room.publicEffects = [{ id: makeId('fx'), type: 'gavel', label: 'Tie — Sudden-Death Revote' }];
+        this.setRoomAnnouncements(room, [
+          createMsg(
+            'tie_revote_announce',
+            `Tie vote between ${names}! Brief sudden-death revote begins now.`,
+            { names }
+          ),
+        ]);
+        const fxRevote = createMsg('fx_tie_revote', 'Tie — Sudden-Death Revote');
+        room.publicEffects = [
+          { id: makeId('fx'), type: 'gavel', label: fxRevote.text, labelMsg: fxRevote },
+        ];
         this.setPhaseTimer(room, Math.min(25, room.settings.votingSec));
         this.broadcastRoomState(room);
         return;
@@ -1290,9 +1486,15 @@ export class GameEngine {
         }
       }
 
-      room.publicAnnouncements = ['The vote ended in a tie. No one was eliminated today.'];
-      room.publicEffects = [{ id: makeId('fx'), type: 'gavel', label: 'Tie — No Elimination' }];
-      this.addTimeline(room, 'vote', 'Day vote tied with no elimination.');
+      this.setRoomAnnouncements(room, [
+        createMsg('tie_no_elim_announce', 'The vote ended in a tie. No one was eliminated today.'),
+      ]);
+      const fxTie = createMsg('fx_tie_no_elim', 'Tie — No Elimination');
+      room.publicEffects = [
+        { id: makeId('fx'), type: 'gavel', label: fxTie.text, labelMsg: fxTie },
+      ];
+      const tlTie = createMsg('timeline_tie_no_elim', 'Day vote tied with no elimination.');
+      this.addTimeline(room, 'vote', tlTie.text, { summaryMsg: tlTie });
       this.startNextNightRound(room);
       return;
     }
@@ -1316,14 +1518,34 @@ export class GameEngine {
         : '';
     const prefix = fromTieRandom ? 'Tie broken by fate: ' : '';
 
-    room.publicAnnouncements = [`${prefix}${target.name} was voted out by the town.${roleText}`];
+    const voteMsg =
+      room.settings.revealOnDeath && target.roleId
+        ? createMsg(
+            fromTieRandom ? 'day_voted_out_tie_reveal' : 'day_voted_out_reveal',
+            `${prefix}${target.name} was voted out by the town.${roleText}`,
+            { name: target.name, roleId: target.roleId }
+          )
+        : createMsg(
+            fromTieRandom ? 'day_voted_out_tie_no_reveal' : 'day_voted_out_no_reveal',
+            `${prefix}${target.name} was voted out by the town.`,
+            { name: target.name }
+          );
+
+    this.setRoomAnnouncements(room, [voteMsg]);
+    const fxVerdict = createMsg('fx_verdict_eliminated', `Verdict: ${target.name} eliminated`, {
+      name: target.name,
+    });
+    const fxElimShort = createMsg('fx_eliminated_short', `${target.name} eliminated`, {
+      name: target.name,
+    });
     room.publicEffects = [
       {
         id: makeId('fx'),
         type: 'gavel',
         targetPlayerId: target.id,
         targetPlayerName: target.name,
-        label: `Verdict: ${target.name} eliminated`,
+        label: fxVerdict.text,
+        labelMsg: fxVerdict,
       },
       {
         id: makeId('fx'),
@@ -1331,23 +1553,39 @@ export class GameEngine {
         targetPlayerId: target.id,
         targetPlayerName: target.name,
         revealedRoleId: room.settings.revealOnDeath ? target.roleId : null,
-        label: `${target.name} eliminated`,
+        label: fxElimShort.text,
+        labelMsg: fxElimShort,
       },
     ];
 
-    this.addTimeline(
-      room,
-      'vote',
+    const tlVote = createMsg(
+      'timeline_voted_out',
       `${target.name} (${ROLES[target.roleId!].name}) was voted out during Day ${room.round}.`,
-      { targetName: target.name, targetRoleId: target.roleId }
+      { name: target.name, roleId: target.roleId || 'vanilla', round: room.round }
     );
+    this.addTimeline(room, 'vote', tlVote.text, {
+      summaryMsg: tlVote,
+      targetName: target.name,
+      targetRoleId: target.roleId,
+    });
 
     if (target.roleId === 'jester') {
       target.wonAsJester = true;
-      room.publicAnnouncements.push(
-        `${target.name} was the Jester and claimed a solo victory! The match continues for everyone else.`
+      this.pushRoomAnnouncement(
+        room,
+        createMsg(
+          'jester_win_announce',
+          `${target.name} was the Jester and claimed a solo victory! The match continues for everyone else.`,
+          { name: target.name }
+        )
       );
-      this.addTimeline(room, 'win', `${target.name} (Jester) won solo by getting voted out!`, {
+      const tlJester = createMsg(
+        'timeline_jester_win',
+        `${target.name} (Jester) won solo by getting voted out!`,
+        { name: target.name }
+      );
+      this.addTimeline(room, 'win', tlJester.text, {
+        summaryMsg: tlJester,
         actorName: target.name,
         actorRoleId: 'jester',
       });
@@ -1396,9 +1634,13 @@ export class GameEngine {
       return;
     }
     room.phase = 'HUNTER_REVENGE';
-    room.publicAnnouncements = [
-      `${hunter.name} was the Hunter! They are taking one final shot before falling...`,
-    ];
+    this.setRoomAnnouncements(room, [
+      createMsg(
+        'hunter_pending_announce',
+        `${hunter.name} was the Hunter! They are taking one final shot before falling...`,
+        { name: hunter.name }
+      ),
+    ]);
     this.setPhaseTimer(room, 20);
     this.broadcastRoomState(room);
   }
@@ -1413,16 +1655,34 @@ export class GameEngine {
         ? ` They were the ${ROLES[target.roleId].name}.`
         : '';
 
-    room.publicAnnouncements = [
-      `${hunter.name} (Hunter) took down ${target.name} with their final shot!${roleNote}`,
-    ];
+    const shotMsg =
+      room.settings.revealOnDeath && target.roleId
+        ? createMsg(
+            'hunter_shot_reveal',
+            `${hunter.name} (Hunter) took down ${target.name} with their final shot!${roleNote}`,
+            { actor: hunter.name, target: target.name, roleId: target.roleId }
+          )
+        : createMsg(
+            'hunter_shot_no_reveal',
+            `${hunter.name} (Hunter) took down ${target.name} with their final shot!`,
+            { actor: hunter.name, target: target.name }
+          );
+
+    this.setRoomAnnouncements(room, [shotMsg]);
+    const fxArrow = createMsg('fx_hunter_shot', `Hunter shot ${target.name}`, {
+      target: target.name,
+    });
+    const fxDeath = createMsg('fx_eliminated_by_hunter', `${target.name} eliminated by Hunter`, {
+      target: target.name,
+    });
     room.publicEffects = [
       {
         id: makeId('fx'),
         type: 'arrow',
         targetPlayerId: target.id,
         targetPlayerName: target.name,
-        label: `Hunter shot ${target.name}`,
+        label: fxArrow.text,
+        labelMsg: fxArrow,
       },
       {
         id: makeId('fx'),
@@ -1430,20 +1690,22 @@ export class GameEngine {
         targetPlayerId: target.id,
         targetPlayerName: target.name,
         revealedRoleId: room.settings.revealOnDeath ? target.roleId : null,
-        label: `${target.name} eliminated by Hunter`,
+        label: fxDeath.text,
+        labelMsg: fxDeath,
       },
     ];
-    this.addTimeline(
-      room,
-      'kill',
+    const tlShot = createMsg(
+      'timeline_hunter_shot',
       `${hunter.name} (Hunter) eliminated ${target.name} (${ROLES[target.roleId!].name}) on exit.`,
-      {
-        actorName: hunter.name,
-        actorRoleId: 'hunter',
-        targetName: target.name,
-        targetRoleId: target.roleId,
-      }
+      { actor: hunter.name, target: target.name, roleId: target.roleId || 'vanilla' }
     );
+    this.addTimeline(room, 'kill', tlShot.text, {
+      summaryMsg: tlShot,
+      actorName: hunter.name,
+      actorRoleId: 'hunter',
+      targetName: target.name,
+      targetRoleId: target.roleId,
+    });
 
     if (target.roleId === 'hunter') {
       room.pendingHunterQueue.push(target.id);
@@ -1489,42 +1751,74 @@ export class GameEngine {
     if (skAlive.length > 0 && living.length === skAlive.length) {
       room.phase = 'GAME_OVER';
       room.phaseEndsAt = null;
+      const head = createMsg('win_sk_headline', 'Serial Killer Wins');
+      const sub = createMsg(
+        'win_sk_sub',
+        `${skAlive[0].name} outlasted every faction as the last survivor.`,
+        { name: skAlive[0].name }
+      );
       room.winners = {
         winningTeams: ['neutral'],
-        headline: 'Serial Killer Wins',
-        subheadline: `${skAlive[0].name} outlasted every faction as the last survivor.`,
+        headline: head.text,
+        headlineMsg: head,
+        subheadline: sub.text,
+        subheadlineMsg: sub,
         jesterWinnerNames: jesterWinners,
         serialKillerWinnerName: skAlive[0].name,
       };
-      this.addTimeline(room, 'win', `${skAlive[0].name} (Serial Killer) won as last survivor.`);
+      const tlWin = createMsg(
+        'timeline_sk_win',
+        `${skAlive[0].name} (Serial Killer) won as last survivor.`,
+        { name: skAlive[0].name }
+      );
+      this.addTimeline(room, 'win', tlWin.text, { summaryMsg: tlWin });
       return true;
     }
 
     if (living.length === 0) {
       room.phase = 'GAME_OVER';
       room.phaseEndsAt = null;
+      const head =
+        jesterWinners.length > 0
+          ? createMsg('win_jester_crown', 'Jester Takes the Crown')
+          : createMsg('win_no_survivors', 'No Survivors Remain');
+      const sub = createMsg('win_all_fell_sub', 'Both sides fell simultaneously in the final clash.');
       room.winners = {
         winningTeams: jesterWinners.length > 0 ? ['neutral'] : [],
-        headline: jesterWinners.length > 0 ? 'Jester Takes the Crown' : 'No Survivors Remain',
-        subheadline: 'Both sides fell simultaneously in the final clash.',
+        headline: head.text,
+        headlineMsg: head,
+        subheadline: sub.text,
+        subheadlineMsg: sub,
         jesterWinnerNames: jesterWinners,
         serialKillerWinnerName: null,
       };
-      this.addTimeline(room, 'win', 'Match ended with zero living survivors.');
+      const tlWin = createMsg('timeline_zero_survivors', 'Match ended with zero living survivors.');
+      this.addTimeline(room, 'win', tlWin.text, { summaryMsg: tlWin });
       return true;
     }
 
     if (mafiaAlive.length === 0 && skAlive.length === 0) {
       room.phase = 'GAME_OVER';
       room.phaseEndsAt = null;
+      const head = createMsg('win_town_headline', 'Town Wins');
+      const sub = createMsg(
+        'win_town_sub',
+        'All Mafia members and hostile killers have been eliminated.'
+      );
       room.winners = {
         winningTeams: jesterWinners.length > 0 ? ['town', 'neutral'] : ['town'],
-        headline: 'Town Wins',
-        subheadline: 'All Mafia members and hostile killers have been eliminated.',
+        headline: head.text,
+        headlineMsg: head,
+        subheadline: sub.text,
+        subheadlineMsg: sub,
         jesterWinnerNames: jesterWinners,
         serialKillerWinnerName: null,
       };
-      this.addTimeline(room, 'win', 'Town eliminated all threats and won the match.');
+      const tlWin = createMsg(
+        'timeline_town_win',
+        'Town eliminated all threats and won the match.'
+      );
+      this.addTimeline(room, 'win', tlWin.text, { summaryMsg: tlWin });
       return true;
     }
 
@@ -1537,14 +1831,25 @@ export class GameEngine {
     if (skAlive.length === 0 && mafiaAlive.length >= nonMafiaAlive.length && !oneVOneRevealedMayor) {
       room.phase = 'GAME_OVER';
       room.phaseEndsAt = null;
+      const head = createMsg('win_mafia_headline', 'Mafia Wins');
+      const sub = createMsg(
+        'win_mafia_sub',
+        'The syndicate controls the town and cannot be outvoted.'
+      );
       room.winners = {
         winningTeams: jesterWinners.length > 0 ? ['mafia', 'neutral'] : ['mafia'],
-        headline: 'Mafia Wins',
-        subheadline: 'The syndicate controls the town and cannot be outvoted.',
+        headline: head.text,
+        headlineMsg: head,
+        subheadline: sub.text,
+        subheadlineMsg: sub,
         jesterWinnerNames: jesterWinners,
         serialKillerWinnerName: null,
       };
-      this.addTimeline(room, 'win', 'Mafia achieved majority control and won the match.');
+      const tlWin = createMsg(
+        'timeline_mafia_win',
+        'Mafia achieved majority control and won the match.'
+      );
+      this.addTimeline(room, 'win', tlWin.text, { summaryMsg: tlWin });
       return true;
     }
 
@@ -1553,7 +1858,11 @@ export class GameEngine {
 
   private buildClientState(room: RoomState, viewer: ServerPlayer): ClientGameState {
     const activePlayers = this.getActivePlayers(room);
-    const validationErrors = validateRoleSetup(activePlayers.length, room.settings.roleCounts);
+    const validationErrorMsgs = validateRoleSetupLocalized(
+      activePlayers.length,
+      room.settings.roleCounts
+    );
+    const validationErrors = validationErrorMsgs.map((m) => m.text);
     const isGameOver = room.phase === 'GAME_OVER';
     const viewerIsSpectatorOrMod = viewer.isModeratorOnly || !viewer.alive;
     const viewerIsMafia = Boolean(viewer.roleId && ROLES[viewer.roleId].team === 'mafia');
@@ -1659,6 +1968,7 @@ export class GameEngine {
         voteTargetId: viewer.voteTargetId,
         blockedThisNight: viewer.blockedThisNight,
         abilityResult: viewer.abilityResult,
+        abilityResultMsg: viewer.abilityResultMsg,
         readyForNight: viewer.readyForNight,
       },
       players,
@@ -1670,12 +1980,14 @@ export class GameEngine {
       hunterPendingPlayerId: room.pendingHunterQueue[0] || null,
       readiness,
       publicAnnouncements: room.publicAnnouncements,
+      publicAnnouncementMsgs: room.publicAnnouncementMsgs,
       pendingEffects,
       chatMessages,
       allowedChatChannels: allowedChannels,
       winners: room.winners,
       timeline: isGameOver ? room.timeline : [],
       validationErrors,
+      validationErrorMsgs,
       canStart: room.phase === 'LOBBY' && validationErrors.length === 0,
       isNightAtmosphere,
     };

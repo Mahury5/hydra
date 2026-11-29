@@ -1,9 +1,22 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, RotateCcw, Shield, Search, Crosshair, Hand, Gavel, Skull } from 'lucide-react';
+import {
+  ArrowLeft,
+  Crosshair,
+  Eye,
+  EyeOff,
+  Gavel,
+  Hand,
+  RotateCcw,
+  Search,
+  Shield,
+  Skull,
+} from 'lucide-react';
+import { ROLE_POKER_META } from '../../shared/i18n.ts';
 import { ROLES, ROLE_ORDER } from '../../shared/roles.ts';
 import type { AbilityEffectType, CardState, RoleId, Team } from '../../shared/types.ts';
-import { RoleCard } from './RoleCard.tsx';
+import { LanguageToggle, useLanguage } from '../contexts/LanguageContext.tsx';
 import { soundEngine } from '../utils/audio.ts';
+import { RoleCard } from './RoleCard.tsx';
 
 interface CardGalleryProps {
   onBack: () => void;
@@ -16,6 +29,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
   reducedMotion,
   onToggleReducedMotion,
 }) => {
+  const { t, tRole, tTeam } = useLanguage();
   const [teamFilter, setTeamFilter] = useState<'all' | Team>('all');
   const [selectedRole, setSelectedRole] = useState<RoleId>('detective');
   const [cardState, setCardState] = useState<CardState>('revealed');
@@ -26,7 +40,8 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
     (id) => teamFilter === 'all' || ROLES[id].team === teamFilter
   );
 
-  const role = ROLES[selectedRole];
+  const roleCopy = tRole(selectedRole);
+  const pokerMeta = ROLE_POKER_META[selectedRole];
 
   const triggerEffect = (fx: AbilityEffectType) => {
     setCardState('revealed');
@@ -60,32 +75,35 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
   };
 
   return (
-    <div className="min-h-screen text-[#F5EFE6] pb-12">
-      <header className="sticky top-0 z-30 bg-[#0B0D12]/90 backdrop-blur-md border-b border-amber-200/15">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <div className="min-h-screen text-[#F7F0DF] pb-12">
+      <header className="sticky top-0 z-30 bg-[#1B0E09]/92 backdrop-blur-md border-b border-[#D4A853]/25">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[44px] px-2 -ml-2 inline-flex items-center gap-2 text-sm font-semibold text-amber-100 hover:text-white whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-2 -ms-2 inline-flex items-center gap-2 text-sm font-semibold text-[#E7C679] hover:text-[#F7F0DF] whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+            <span>{t('back')}</span>
           </button>
-          <span className="font-display font-bold text-base sm:text-lg tracking-wide text-[#E7C679] whitespace-nowrap shrink-0">
-            Syndicate Dossier
+          <span className="font-display font-bold text-base sm:text-lg tracking-wide text-[#E7C679] whitespace-nowrap truncate">
+            {t('galleryTitle')}
           </span>
-          <button
-            type="button"
-            onClick={onToggleReducedMotion}
-            className="min-h-[40px] px-3 rounded-lg border border-amber-200/20 bg-[#151822] text-xs font-semibold text-amber-100/90 hover:bg-[#1E2230] whitespace-nowrap shrink-0"
-          >
-            Motion: {reducedMotion ? 'Reduced' : 'Full'}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
+            <button
+              type="button"
+              onClick={onToggleReducedMotion}
+              className="hidden sm:inline-flex items-center justify-center min-h-[38px] px-3 rounded-lg border border-[#D4A853]/25 bg-[#0B251A] text-xs font-semibold text-[#EFE6D2] hover:bg-[#113526] whitespace-nowrap shrink-0"
+            >
+              {reducedMotion ? t('motionReduced') : t('motionFull')}
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-[#141720]/95 border border-amber-200/15 rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-[#21110B]/95 border border-[#D4A853]/25 rounded-3xl p-5 sm:p-8 shadow-2xl">
           <div className="lg:col-span-5 flex flex-col items-center justify-center py-2 relative">
             {cardState === 'dead' && !reducedMotion && (
               <div
@@ -113,29 +131,34 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
               replayKey={replayKey}
             />
 
-            <p className="mt-4 text-xs text-stone-400">
-              Tap the card directly to toggle face-down / revealed
-            </p>
+            <p className="mt-4 text-xs text-[#CBBBA0] text-center">{t('tapToggleCard')}</p>
           </div>
 
           <div className="lg:col-span-7 space-y-6">
             <div>
-              <div className="text-xs font-semibold tracking-wide text-[#D4A853]">
-                {role.teamLabel} · {role.actionTiming}
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-[#D4A853]">
+                <span dir="ltr" className="font-mono-nums text-sm text-[#E7C679]">
+                  {pokerMeta.rank}
+                  {pokerMeta.suitSymbol}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {roleCopy.teamLabel} · {roleCopy.actionTiming}
+                </span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-[#F8F3EA]">
-                {role.name}
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-[#F7F0DF]">
+                {roleCopy.name}
               </h1>
-              <p className="text-sm sm:text-base text-stone-300 mt-2 leading-relaxed">
-                {role.detailedRules}
+              <p className="text-sm sm:text-base text-[#E5D7BF] mt-2 leading-relaxed">
+                {roleCopy.detailedRules}
               </p>
-              <p className="text-xs font-medium text-stone-400 mt-2">
-                Win Condition: {role.winCondition}
+              <p className="text-xs font-medium text-[#CBBBA0] mt-2">
+                {t('winConditionLabel')}: {roleCopy.winCondition}
               </p>
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-stone-300">Card State</div>
+              <div className="text-xs font-semibold text-[#E5D7BF]">{t('cardState')}</div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -145,36 +168,36 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                   }}
                   className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
                     cardState === 'hidden'
-                      ? 'bg-[#D4A853] text-[#14110B]'
-                      : 'bg-[#1D212E] text-stone-200 hover:bg-[#252A3A]'
+                      ? 'bg-[#D4A853] text-[#1A0E09]'
+                      : 'bg-[#0B251A] border border-[#D4A853]/20 text-[#EFE6D2] hover:bg-[#113526]'
                   }`}
                 >
                   <EyeOff className="w-4 h-4" />
-                  Hidden Back
+                  {t('hiddenBack')}
                 </button>
                 <button
                   type="button"
                   onClick={triggerReveal}
                   className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
                     cardState === 'revealed'
-                      ? 'bg-[#D4A853] text-[#14110B]'
-                      : 'bg-[#1D212E] text-stone-200 hover:bg-[#252A3A]'
+                      ? 'bg-[#D4A853] text-[#1A0E09]'
+                      : 'bg-[#0B251A] border border-[#D4A853]/20 text-[#EFE6D2] hover:bg-[#113526]'
                   }`}
                 >
                   <Eye className="w-4 h-4" />
-                  Replay 3D Reveal
+                  {t('replayReveal')}
                 </button>
                 <button
                   type="button"
                   onClick={triggerDeath}
                   className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
                     cardState === 'dead'
-                      ? 'bg-red-800 text-white'
-                      : 'bg-[#1D212E] text-stone-200 hover:bg-[#252A3A]'
+                      ? 'bg-[#991B1B] text-white border border-red-400/50'
+                      : 'bg-[#0B251A] border border-[#D4A853]/20 text-[#EFE6D2] hover:bg-[#113526]'
                   }`}
                 >
                   <Skull className="w-4 h-4" />
-                  Test Death Sequence
+                  {t('testDeath')}
                 </button>
                 <button
                   type="button"
@@ -183,56 +206,56 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                     setActiveEffect(null);
                     setReplayKey((k) => k + 1);
                   }}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-[#1D212E] text-stone-200 hover:bg-[#252A3A] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl bg-[#0B251A] border border-[#D4A853]/20 text-[#EFE6D2] hover:bg-[#113526] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  Reset
+                  {t('reset')}
                 </button>
               </div>
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-stone-300">Ability Micro-Animations</div>
+              <div className="text-xs font-semibold text-[#E5D7BF]">{t('abilityAnimations')}</div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => triggerEffect('shield')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
                 >
                   <Shield className="w-4 h-4 text-teal-400" />
-                  Doctor / Bodyguard Shield
+                  {t('shieldAnim')}
                 </button>
                 <button
                   type="button"
                   onClick={() => triggerEffect('lens')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
                 >
                   <Search className="w-4 h-4 text-sky-400" />
-                  Detective Lens
+                  {t('lensAnim')}
                 </button>
                 <button
                   type="button"
                   onClick={() => triggerEffect('arrow')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
                 >
                   <Crosshair className="w-4 h-4 text-emerald-400" />
-                  Hunter Shot
+                  {t('arrowAnim')}
                 </button>
                 <button
                   type="button"
                   onClick={() => triggerEffect('stop')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
                 >
                   <Hand className="w-4 h-4 text-amber-400" />
-                  Escort Block
+                  {t('stopAnim')}
                 </button>
                 <button
                   type="button"
                   onClick={() => triggerEffect('gavel')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
                 >
                   <Gavel className="w-4 h-4 text-amber-200" />
-                  Vote Gavel
+                  {t('gavelAnim')}
                 </button>
               </div>
             </div>
@@ -242,24 +265,22 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#F8F3EA]">All 14 Role Cards</h2>
-              <p className="text-xs text-stone-400">
-                Select any dossier card to preview its reveal and animations above.
-              </p>
+              <h2 className="font-display text-2xl font-bold text-[#F7F0DF]">{t('all14Cards')}</h2>
+              <p className="text-xs text-[#CBBBA0]">{t('selectCardHint')}</p>
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#161923] border border-white/10 rounded-xl w-fit">
+            <div className="flex items-center gap-1 p-1 bg-[#21110B] border border-[#D4A853]/25 rounded-xl w-fit">
               {(['all', 'town', 'mafia', 'neutral'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setTeamFilter(tab)}
-                  className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     teamFilter === tab
-                      ? 'bg-[#D4A853] text-[#14110B] shadow-sm'
-                      : 'text-stone-300 hover:text-white'
+                      ? 'bg-[#D4A853] text-[#1A0E09] shadow-sm'
+                      : 'text-[#E5D7BF] hover:text-white'
                   }`}
                 >
-                  {tab}
+                  {tab === 'all' ? t('all') : tTeam(tab)}
                 </button>
               ))}
             </div>

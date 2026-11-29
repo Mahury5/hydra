@@ -1,3 +1,5 @@
+export type Language = 'en' | 'ar';
+
 export type Team = 'town' | 'mafia' | 'neutral';
 
 export type RoleId =
@@ -39,6 +41,12 @@ export type AbilityEffectType = 'shield' | 'lens' | 'arrow' | 'stop' | 'gavel' |
 export type CardState = 'hidden' | 'revealed' | 'dead';
 
 export type TargetChoice = string | 'SKIP' | null;
+
+export interface LocalizedMessage {
+  key: string;
+  params?: Record<string, string | number>;
+  text: string;
+}
 
 export interface RoleDefinition {
   id: RoleId;
@@ -98,6 +106,7 @@ export interface SelfPlayerView {
   voteTargetId: TargetChoice;
   blockedThisNight: boolean;
   abilityResult: string | null;
+  abilityResultMsg: LocalizedMessage | null;
   readyForNight: boolean;
 }
 
@@ -108,6 +117,7 @@ export interface VisualEffectEvent {
   targetPlayerName?: string;
   revealedRoleId?: RoleId | null;
   label: string;
+  labelMsg?: LocalizedMessage;
 }
 
 export interface ChatMessage {
@@ -125,6 +135,7 @@ export interface TimelineEntry {
   phase: Phase;
   kind: 'block' | 'frame' | 'protect' | 'kill' | 'investigate' | 'vote' | 'reveal' | 'win' | 'system';
   summary: string;
+  summaryMsg?: LocalizedMessage;
   actorName?: string;
   actorRoleId?: RoleId | null;
   targetName?: string;
@@ -140,7 +151,9 @@ export interface VoteTally {
 export interface WinnerSummary {
   winningTeams: Team[];
   headline: string;
+  headlineMsg?: LocalizedMessage;
   subheadline: string;
+  subheadlineMsg?: LocalizedMessage;
   jesterWinnerNames: string[];
   serialKillerWinnerName: string | null;
 }
@@ -164,12 +177,14 @@ export interface ClientGameState {
   hunterPendingPlayerId: string | null;
   readiness: { ready: number; total: number } | null;
   publicAnnouncements: string[];
+  publicAnnouncementMsgs: LocalizedMessage[];
   pendingEffects: VisualEffectEvent[];
   chatMessages: ChatMessage[];
   allowedChatChannels: ChatChannel[];
   winners: WinnerSummary | null;
   timeline: TimelineEntry[];
   validationErrors: string[];
+  validationErrorMsgs: LocalizedMessage[];
   canStart: boolean;
   isNightAtmosphere: boolean;
 }
@@ -196,5 +211,5 @@ export type ClientToServerMessage =
 export type ServerToClientMessage =
   | { type: 'session_established'; roomCode: string; playerId: string; sessionToken: string }
   | { type: 'state_sync'; state: ClientGameState }
-  | { type: 'error'; message: string }
-  | { type: 'kicked'; reason: string };
+  | { type: 'error'; message: string; msg?: LocalizedMessage }
+  | { type: 'kicked'; reason: string; msg?: LocalizedMessage };
