@@ -1,0 +1,372 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: contain;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 3D Card Flip System */
+.card-perspective {
+  perspective: 1200px;
+}
+
+.card-inner-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-inner-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-face-front {
+  transform: rotateY(180deg);
+}
+
+/* SVG Stroke Draw-In on Reveal */
+@keyframes drawStroke {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-draw-stroke path,
+.animate-draw-stroke circle,
+.animate-draw-stroke rect,
+.animate-draw-stroke polygon,
+.animate-draw-stroke line,
+.animate-draw-stroke polyline {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 0;
+  animation: drawStroke 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Reveal Team Glow Pulse */
+@keyframes revealGlowPulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--card-glow, rgba(255, 255, 255, 0.45));
+  }
+  45% {
+    box-shadow: 0 0 38px 10px var(--card-glow, rgba(255, 255, 255, 0.45));
+  }
+  100% {
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.animate-reveal-glow {
+  animation: revealGlowPulse 1.15s ease-out both;
+}
+
+/* Idle Floating / Breathing Motion */
+@keyframes cardIdleFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.008);
+  }
+}
+
+.animate-card-idle {
+  animation: cardIdleFloat 4.6s ease-in-out infinite;
+}
+
+/* Death Animation: Crack -> Grayscale -> Slide Down & Fade */
+@keyframes cardDeathSequence {
+  0% {
+    transform: translateY(0) scale(1);
+    filter: grayscale(0);
+    opacity: 1;
+  }
+  28% {
+    transform: translateY(-2px) scale(1.01);
+    filter: grayscale(0.2);
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(6px) scale(0.98);
+    filter: grayscale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(28px) scale(0.94);
+    filter: grayscale(1);
+    opacity: 0.38;
+  }
+}
+
+.animate-card-death {
+  animation: cardDeathSequence 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes crackReveal {
+  0% {
+    stroke-dashoffset: 260;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.92;
+  }
+}
+
+.animate-crack-lines path {
+  stroke-dasharray: 260;
+  animation: crackReveal 0.55s ease-out forwards;
+}
+
+@keyframes redVignettePulse {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-red-vignette {
+  animation: redVignettePulse 1.6s ease-out forwards;
+}
+
+/* Ability Micro-Animations */
+@keyframes shieldPulse {
+  0% {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+.animate-shield-pulse {
+  animation: shieldPulse 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes lensSweep {
+  0% {
+    transform: translate(-24px, 12px) scale(0.85);
+    opacity: 0;
+  }
+  35% {
+    transform: translate(12px, -8px) scale(1.05);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(-6px, -2px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-lens-sweep {
+  animation: lensSweep 1.15s ease-in-out forwards;
+}
+
+@keyframes arrowShot {
+  0% {
+    transform: translate(-56px, 36px) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate(12px, -10px) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(48px, -32px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+.animate-arrow-shot {
+  animation: arrowShot 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes handStopFlash {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-hand-stop {
+  animation: handStopFlash 1s ease-out forwards;
+}
+
+@keyframes gavelStrike {
+  0% {
+    transform: rotate(-32deg) translateY(-10px);
+    opacity: 0;
+  }
+  30% {
+    transform: rotate(-32deg) translateY(-10px);
+    opacity: 1;
+  }
+  55% {
+    transform: rotate(12deg) translateY(4px);
+    opacity: 1;
+  }
+  75% {
+    transform: rotate(0deg) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0deg) translateY(0) scale(1.06);
+    opacity: 0;
+  }
+}
+
+.animate-gavel-strike {
+  transform-origin: 75% 75%;
+  animation: gavelStrike 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Night Star Drift */
+@keyframes starDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate3d(6px, -8px, 0);
+    opacity: 0.9;
+  }
+}
+
+.animate-star-drift {
+  animation: starDrift 9s ease-in-out infinite;
+}
+
+/* Reduced Motion Mode */
+.reduced-motion .card-inner-3d {
+  transition: opacity 0.25s ease !important;
+  transform: none !important;
+}
+
+.reduced-motion .card-inner-3d .card-face-back {
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.reduced-motion .card-inner-3d.is-flipped .card-face-back {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reduced-motion .card-inner-3d .card-face-front {
+  transform: none !important;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.reduced-motion .card-inner-3d.is-flipped .card-face-front {
+  opacity: 1;
+}
+
+.reduced-motion .animate-card-idle,
+.reduced-motion .animate-star-drift {
+  animation: none !important;
+}
+
+.reduced-motion .animate-draw-stroke path,
+.reduced-motion .animate-draw-stroke circle,
+.reduced-motion .animate-draw-stroke rect,
+.reduced-motion .animate-draw-stroke polygon,
+.reduced-motion .animate-draw-stroke line,
+.reduced-motion .animate-draw-stroke polyline,
+.reduced-motion .animate-reveal-glow,
+.reduced-motion .animate-shield-pulse,
+.reduced-motion .animate-lens-sweep,
+.reduced-motion .animate-arrow-shot,
+.reduced-motion .animate-hand-stop,
+.reduced-motion .animate-gavel-strike {
+  animation: simpleFadePulse 0.35s ease both !important;
+}
+
+.reduced-motion .animate-card-death {
+  animation: simpleDeathFade 0.45s ease forwards !important;
+}
+
+@keyframes simpleFadePulse {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes simpleDeathFade {
+  from { filter: grayscale(0); opacity: 1; }
+  to { filter: grayscale(1); opacity: 0.42; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-card-idle,
+  .animate-star-drift {
+    animation: none !important;
+  }
+}

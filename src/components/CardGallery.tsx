@@ -1,0 +1,308 @@
+import React, { useState } from 'react';
+import { ArrowLeft, Eye, EyeOff, RotateCcw, Shield, Search, Crosshair, Hand, Gavel, Skull } from 'lucide-react';
+import { ROLES, ROLE_ORDER } from '../../shared/roles.ts';
+import type { AbilityEffectType, CardState, RoleId, Team } from '../../shared/types.ts';
+import { RoleCard } from './RoleCard.tsx';
+import { soundEngine } from '../utils/audio.ts';
+
+interface CardGalleryProps {
+  onBack: () => void;
+  reducedMotion: boolean;
+  onToggleReducedMotion: () => void;
+}
+
+export const CardGallery: React.FC<CardGalleryProps> = ({
+  onBack,
+  reducedMotion,
+  onToggleReducedMotion,
+}) => {
+  const [teamFilter, setTeamFilter] = useState<'all' | Team>('all');
+  const [selectedRole, setSelectedRole] = useState<RoleId>('detective');
+  const [cardState, setCardState] = useState<CardState>('revealed');
+  const [activeEffect, setActiveEffect] = useState<AbilityEffectType | null>(null);
+  const [replayKey, setReplayKey] = useState(0);
+
+  const visibleRoles = ROLE_ORDER.filter(
+    (id) => teamFilter === 'all' || ROLES[id].team === teamFilter
+  );
+
+  const role = ROLES[selectedRole];
+
+  const triggerEffect = (fx: AbilityEffectType) => {
+    setCardState('revealed');
+    setActiveEffect(null);
+    requestAnimationFrame(() => {
+      setActiveEffect(fx);
+      if (fx === 'shield') soundEngine.playShield();
+      if (fx === 'arrow') soundEngine.playArrow();
+      if (fx === 'gavel') soundEngine.playGavel();
+    });
+    setTimeout(() => setActiveEffect(null), 1300);
+  };
+
+  const triggerReveal = () => {
+    setActiveEffect(null);
+    setCardState('hidden');
+    setTimeout(() => {
+      setReplayKey((k) => k + 1);
+      setCardState('revealed');
+      soundEngine.playFlip();
+    }, 180);
+  };
+
+  const triggerDeath = () => {
+    setActiveEffect(null);
+    setCardState('revealed');
+    setTimeout(() => {
+      setCardState('dead');
+      soundEngine.playElimination();
+    }, 80);
+  };
+
+  return (
+    <div className="min-h-screen text-[#F5EFE6] pb-12">
+      <header className="sticky top-0 z-30 bg-[#0B0D12]/90 backdrop-blur-md border-b border-amber-200/15">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={onBack}
+            className="min-h-[44px] px-2 -ml-2 inline-flex items-center gap-2 text-sm font-semibold text-amber-100 hover:text-white whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
+          </button>
+          <span className="font-display font-bold text-base sm:text-lg tracking-wide text-[#E7C679] whitespace-nowrap shrink-0">
+            Syndicate Dossier
+          </span>
+          <button
+            type="button"
+            onClick={onToggleReducedMotion}
+            className="min-h-[40px] px-3 rounded-lg border border-amber-200/20 bg-[#151822] text-xs font-semibold text-amber-100/90 hover:bg-[#1E2230] whitespace-nowrap shrink-0"
+          >
+            Motion: {reducedMotion ? 'Reduced' : 'Full'}
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-[#141720]/95 border border-amber-200/15 rounded-3xl p-5 sm:p-8 shadow-2xl">
+          <div className="lg:col-span-5 flex flex-col items-center justify-center py-2 relative">
+            {cardState === 'dead' && !reducedMotion && (
+              <div
+                key={`vig-${replayKey}`}
+                className="pointer-events-none absolute inset-0 rounded-2xl animate-red-vignette"
+                style={{
+                  background:
+                    'radial-gradient(circle, transparent 42%, rgba(220,38,38,0.5) 100%)',
+                }}
+              />
+            )}
+
+            <RoleCard
+              roleId={selectedRole}
+              state={cardState}
+              reducedMotion={reducedMotion}
+              activeEffect={activeEffect}
+              interactive
+              onFlip={() => {
+                soundEngine.playFlip();
+                setCardState((s) => (s === 'hidden' ? 'revealed' : 'hidden'));
+              }}
+              size="lg"
+              replayKey={replayKey}
+            />
+
+            <p className="mt-4 text-xs text-stone-400">
+              Tap the card directly to toggle face-down / revealed
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 space-y-6">
+            <div>
+              <div className="text-xs font-semibold tracking-wide text-[#D4A853]">
+                {role.teamLabel} · {role.actionTiming}
+              </div>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-[#F8F3EA]">
+                {role.name}
+              </h1>
+              <p className="text-sm sm:text-base text-stone-300 mt-2 leading-relaxed">
+                {role.detailedRules}
+              </p>
+              <p className="text-xs font-medium text-stone-400 mt-2">
+                Win Condition: {role.winCondition}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-stone-300">Card State</div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playFlip();
+                    setCardState('hidden');
+                  }}
+                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
+                    cardState === 'hidden'
+                      ? 'bg-[#D4A853] text-[#14110B]'
+                      : 'bg-[#1D212E] text-stone-200 hover:bg-[#252A3A]'
+                  }`}
+                >
+                  <EyeOff className="w-4 h-4" />
+                  Hidden Back
+                </button>
+                <button
+                  type="button"
+                  onClick={triggerReveal}
+                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
+                    cardState === 'revealed'
+                      ? 'bg-[#D4A853] text-[#14110B]'
+                      : 'bg-[#1D212E] text-stone-200 hover:bg-[#252A3A]'
+                  }`}
+                >
+                  <Eye className="w-4 h-4" />
+                  Replay 3D Reveal
+                </button>
+                <button
+                  type="button"
+                  onClick={triggerDeath}
+                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
+                    cardState === 'dead'
+                      ? 'bg-red-800 text-white'
+                      : 'bg-[#1D212E] text-stone-200 hover:bg-[#252A3A]'
+                  }`}
+                >
+                  <Skull className="w-4 h-4" />
+                  Test Death Sequence
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCardState('revealed');
+                    setActiveEffect(null);
+                    setReplayKey((k) => k + 1);
+                  }}
+                  className="min-h-[44px] px-3.5 rounded-xl bg-[#1D212E] text-stone-200 hover:bg-[#252A3A] text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-stone-300">Ability Micro-Animations</div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => triggerEffect('shield')}
+                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                >
+                  <Shield className="w-4 h-4 text-teal-400" />
+                  Doctor / Bodyguard Shield
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerEffect('lens')}
+                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                >
+                  <Search className="w-4 h-4 text-sky-400" />
+                  Detective Lens
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerEffect('arrow')}
+                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                >
+                  <Crosshair className="w-4 h-4 text-emerald-400" />
+                  Hunter Shot
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerEffect('stop')}
+                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                >
+                  <Hand className="w-4 h-4 text-amber-400" />
+                  Escort Block
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerEffect('gavel')}
+                  className="min-h-[44px] px-3.5 rounded-xl border border-white/10 bg-[#1B1F2B] hover:bg-[#232838] text-xs font-semibold text-stone-100 inline-flex items-center gap-1.5"
+                >
+                  <Gavel className="w-4 h-4 text-amber-200" />
+                  Vote Gavel
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-[#F8F3EA]">All 14 Role Cards</h2>
+              <p className="text-xs text-stone-400">
+                Select any dossier card to preview its reveal and animations above.
+              </p>
+            </div>
+            <div className="flex items-center gap-1 p-1 bg-[#161923] border border-white/10 rounded-xl w-fit">
+              {(['all', 'town', 'mafia', 'neutral'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setTeamFilter(tab)}
+                  className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap shrink-0 transition-colors ${
+                    teamFilter === tab
+                      ? 'bg-[#D4A853] text-[#14110B] shadow-sm'
+                      : 'text-stone-300 hover:text-white'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5 justify-items-center">
+            {visibleRoles.map((id) => {
+              const isSelected = selectedRole === id;
+              return (
+                <div
+                  key={id}
+                  onClick={() => {
+                    setSelectedRole(id);
+                    setCardState('revealed');
+                    setActiveEffect(null);
+                    setReplayKey((k) => k + 1);
+                    soundEngine.playFlip();
+                    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedRole(id);
+                      setCardState('revealed');
+                    }
+                  }}
+                  className={`p-1.5 rounded-2xl transition-transform cursor-pointer ${
+                    isSelected ? 'ring-2 ring-[#D4A853] scale-[1.02]' : 'hover:-translate-y-1'
+                  }`}
+                >
+                  <RoleCard
+                    roleId={id}
+                    state="revealed"
+                    reducedMotion={reducedMotion}
+                    size="sm"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+};

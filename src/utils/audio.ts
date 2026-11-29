@@ -1,0 +1,111 @@
+// Synthesized Web Audio sound effects & subtle mobile haptics
+
+class SoundEngine {
+  private ctx: AudioContext | null = null;
+  private muted = false;
+
+  public setMuted(muted: boolean): void {
+    this.muted = muted;
+  }
+
+  public isMuted(): boolean {
+    return this.muted;
+  }
+
+  private getContext(): AudioContext | null {
+    if (this.muted || typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  public haptic(pattern: number | number[]): void {
+    if (this.muted || typeof navigator === 'undefined' || !navigator.vibrate) return;
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Haptics unavailable
+    }
+  }
+
+  private tone(
+    freq: number,
+    duration: number,
+    type: OscillatorType = 'sine',
+    volume = 0.08,
+    delay = 0,
+    endFreq?: number
+  ): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  public playFlip(): void {
+    this.tone(240, 0.16, 'triangle', 0.06, 0, 420);
+    this.haptic(15);
+  }
+
+  public playNightChime(): void {
+    this.tone(330, 0.45, 'sine', 0.07, 0);
+    this.tone(247, 0.65, 'sine', 0.06, 0.14);
+    this.haptic([20, 40, 20]);
+  }
+
+  public playDawnBell(): void {
+    this.tone(523.25, 0.4, 'triangle', 0.07, 0);
+    this.tone(659.25, 0.55, 'sine', 0.07, 0.12);
+    this.haptic(25);
+  }
+
+  public playShield(): void {
+    this.tone(440, 0.25, 'sine', 0.07, 0, 660);
+    this.tone(660, 0.3, 'triangle', 0.05, 0.1);
+  }
+
+  public playGavel(): void {
+    this.tone(140, 0.14, 'square', 0.07, 0, 72);
+    this.tone(110, 0.18, 'triangle', 0.08, 0.16, 60);
+    this.haptic([35, 45, 35]);
+  }
+
+  public playElimination(): void {
+    this.tone(190, 0.55, 'sawtooth', 0.05, 0, 75);
+    this.haptic([60, 40, 80]);
+  }
+
+  public playArrow(): void {
+    this.tone(680, 0.18, 'triangle', 0.07, 0, 210);
+    this.haptic(30);
+  }
+
+  public playWin(): void {
+    this.tone(523.25, 0.22, 'triangle', 0.07, 0);
+    this.tone(659.25, 0.22, 'triangle', 0.07, 0.12);
+    this.tone(783.99, 0.48, 'sine', 0.08, 0.24);
+    this.haptic([25, 35, 55]);
+  }
+}
+
+export const soundEngine = new SoundEngine();

@@ -1,0 +1,6 @@
+{
+  "name": "Mafia 3ZZ0",
+  "description": "Real-time multiplayer social deduction card game with server-narrated Night and Day cycles, 14 geometric role cards, and isolated team chats.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
