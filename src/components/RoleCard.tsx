@@ -3,6 +3,7 @@ import { ROLE_POKER_META } from '../../shared/i18n.ts';
 import { ROLES } from '../../shared/roles.ts';
 import { useLanguage } from '../contexts/LanguageContext.tsx';
 import type { AbilityEffectType, CardState, RoleId, Team } from '../../shared/types.ts';
+import { RolePortrait } from './RolePortrait.tsx';
 
 interface RoleCardProps {
   roleId: RoleId;
@@ -19,20 +20,20 @@ interface RoleCardProps {
 function TeamBadgeGlyph({ team }: { team: Team }) {
   if (team === 'town') {
     return (
-      <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" fill="none" aria-hidden="true">
         <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="2" />
       </svg>
     );
   }
   if (team === 'mafia') {
     return (
-      <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" fill="none" aria-hidden="true">
         <polygon points="8,2 14,8 8,14 2,8" stroke="currentColor" strokeWidth="2" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 shrink-0" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 16 16" className="w-3 h-3 shrink-0" fill="none" aria-hidden="true">
       <polygon points="8,2 14,13 2,13" stroke="currentColor" strokeWidth="2" />
     </svg>
   );
@@ -190,8 +191,8 @@ function AbilityEffectOverlay({ effect }: { effect: AbilityEffectType }) {
   if (effect === 'lens') {
     return (
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-        <svg viewBox="0 0 80 80" className="w-24 h-24 text-sky-200 animate-lens-sweep drop-shadow-lg" fill="none">
-          <circle cx="35" cy="35" r="18" stroke="currentColor" strokeWidth="3.5" fill="rgba(56, 189, 248, 0.18)" />
+        <svg viewBox="0 0 80 80" className="w-24 h-24 text-amber-200 animate-lens-sweep drop-shadow-lg" fill="none">
+          <circle cx="35" cy="35" r="18" stroke="currentColor" strokeWidth="3.5" fill="rgba(200, 162, 82, 0.18)" />
           <line x1="48" y1="48" x2="64" y2="64" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
         </svg>
       </div>
@@ -200,7 +201,7 @@ function AbilityEffectOverlay({ effect }: { effect: AbilityEffectType }) {
   if (effect === 'arrow') {
     return (
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-        <svg viewBox="0 0 80 80" className="w-24 h-24 text-emerald-200 animate-arrow-shot drop-shadow-lg" fill="none">
+        <svg viewBox="0 0 80 80" className="w-24 h-24 text-red-200 animate-arrow-shot drop-shadow-lg" fill="none">
           <line x1="14" y1="62" x2="62" y2="18" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
           <polyline points="46,18 63,17 62,34" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -226,7 +227,7 @@ function AbilityEffectOverlay({ effect }: { effect: AbilityEffectType }) {
     return (
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
         <svg viewBox="0 0 80 80" className="w-24 h-24 text-amber-100 animate-gavel-strike drop-shadow-lg" fill="none">
-          <rect x="22" y="18" width="32" height="16" rx="3" stroke="currentColor" strokeWidth="3.5" fill="rgba(245,158,11,0.22)" />
+          <rect x="22" y="18" width="32" height="16" rx="3" stroke="currentColor" strokeWidth="3.5" fill="rgba(200,162,82,0.22)" />
           <line x1="38" y1="34" x2="38" y2="62" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
           <line x1="20" y1="64" x2="56" y2="64" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
         </svg>
@@ -264,21 +265,39 @@ export const RoleCard: React.FC<RoleCardProps> = ({
         ? 'w-44 sm:w-48 rounded-2xl'
         : 'w-60 sm:w-64 rounded-2xl';
 
-  const iconSizes =
-    size === 'sm' ? 'w-10 h-10' : size === 'md' ? 'w-14 h-14' : 'w-[4.5rem] h-[4.5rem]';
+  const portraitSizes =
+    size === 'sm'
+      ? 'w-[4.1rem] h-[4.7rem]'
+      : size === 'md'
+        ? 'w-24 h-[6.9rem]'
+        : 'w-32 h-[9.2rem]';
+
+  const backIconSizes =
+    size === 'sm' ? 'w-9 h-9' : size === 'md' ? 'w-12 h-12' : 'w-16 h-16';
 
   const titleSizes =
     size === 'sm' ? 'text-xs' : size === 'md' ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl';
 
   const descSizes =
-    size === 'sm' ? 'text-[9.5px] leading-snug' : size === 'md' ? 'text-[11px] leading-snug' : 'text-xs leading-relaxed';
+    size === 'sm'
+      ? 'text-[9px] leading-tight'
+      : size === 'md'
+        ? 'text-[10.5px] leading-snug'
+        : 'text-xs leading-relaxed';
 
-  const paddingSizes = size === 'sm' ? 'px-3 py-3' : size === 'md' ? 'px-5 py-4' : 'px-6 py-5';
+  const paddingSizes = size === 'sm' ? 'px-2.5 py-2.5' : size === 'md' ? 'px-4 py-3.5' : 'px-5 py-4.5';
   const frameInset = size === 'sm' ? 'inset-1.5 rounded-[9px]' : 'inset-2 rounded-[11px]';
-  const pipTextSize = size === 'sm' ? 'text-[11px]' : size === 'md' ? 'text-xs' : 'text-sm';
-  const pipSuitSize = size === 'sm' ? 'text-[11px]' : size === 'md' ? 'text-sm' : 'text-base';
+  const pipTextSize = size === 'sm' ? 'text-[10.5px]' : size === 'md' ? 'text-xs' : 'text-sm';
+  const pipSuitSize = size === 'sm' ? 'text-[10.5px]' : size === 'md' ? 'text-sm' : 'text-base';
   const pipCornerOffset = size === 'sm' ? 'top-2 left-2' : 'top-3 left-3';
   const pipCornerBottomOffset = size === 'sm' ? 'bottom-2 right-2' : 'bottom-3 right-3';
+
+  const suitAccentColor =
+    pokerMeta.suit === 'heart'
+      ? '#E45C65'
+      : pokerMeta.suit === 'diamond'
+        ? '#E2BE74'
+        : '#EDE3D2';
 
   const WrapperTag = interactive ? 'button' : 'div';
 
@@ -289,10 +308,9 @@ export const RoleCard: React.FC<RoleCardProps> = ({
       } ${reducedMotion ? 'reduced-motion' : ''}`}
       style={{ '--card-glow': role.cardGlow } as React.CSSProperties}
     >
-      {/* Soft warm spotlight behind active card */}
       {spotlight && isFaceUp && !isDead && (
         <div
-          className="pointer-events-none absolute -inset-6 -z-10 rounded-full blur-2xl opacity-35"
+          className="pointer-events-none absolute -inset-6 -z-10 rounded-full blur-2xl opacity-40"
           style={{ backgroundColor: role.cardGlow }}
           aria-hidden="true"
         />
@@ -308,7 +326,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
               : t('cardBackHiddenAria')
             : t('cardStaticAria', { role: roleCopy.name })
         }
-        className={`relative block w-full h-full text-start focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4A853] rounded-[inherit] ${
+        className={`relative block w-full h-full text-start focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A252] rounded-[inherit] ${
           interactive ? 'cursor-pointer' : ''
         } ${isDead ? 'animate-card-death' : ''}`}
       >
@@ -316,47 +334,44 @@ export const RoleCard: React.FC<RoleCardProps> = ({
           key={replayKey}
           className={`card-inner-3d ${isFaceUp ? 'is-flipped' : ''}`}
         >
-          {/* Card Back: Casino Diamond-Lattice Emerald & Mahogany Back */}
+          {/* Card Back: Charcoal Slate & Dried Crimson Diamond-Lattice Back */}
           <div
-            className={`card-face card-face-back rounded-[inherit] bg-[#1A0E09] border border-[#D4A853]/35 shadow-2xl flex flex-col items-center justify-center overflow-hidden ${paddingSizes}`}
+            className={`card-face card-face-back rounded-[inherit] bg-[#12141B] border border-[#C8A252]/40 shadow-2xl flex flex-col items-center justify-center overflow-hidden ${paddingSizes}`}
           >
-            {/* Inner emerald casino lattice field */}
             <div
-              className={`pointer-events-none absolute ${frameInset} bg-[#0A2B1D] border border-[#D4A853]/35 overflow-hidden`}
+              className={`pointer-events-none absolute ${frameInset} bg-[#180A0D] border border-[#C8A252]/35 overflow-hidden`}
               aria-hidden="true"
             >
-              <svg className="w-full h-full opacity-35" aria-hidden="true">
+              <svg className="w-full h-full opacity-40" aria-hidden="true">
                 <defs>
-                  <pattern id={latticeId} width="18" height="18" patternUnits="userSpaceOnUse">
+                  <pattern id={latticeId} width="16" height="16" patternUnits="userSpaceOnUse">
                     <path
-                      d="M9 0 L18 9 L9 18 L0 9 Z"
+                      d="M8 0 L16 8 L8 16 L0 8 Z"
                       fill="none"
-                      stroke="#D4A853"
-                      strokeWidth="0.75"
+                      stroke="#8C1D24"
+                      strokeWidth="0.9"
                     />
-                    <circle cx="9" cy="9" r="1.1" fill="#D4A853" />
+                    <circle cx="8" cy="8" r="1.1" fill="#C8A252" />
                   </pattern>
                 </defs>
                 <rect width="100%" height="100%" fill={`url(#${latticeId})`} />
               </svg>
             </div>
-            {/* Cardstock micro-grain */}
-            <svg className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.045]" aria-hidden="true">
+            <svg className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.05]" aria-hidden="true">
               <filter id={`${grainId}-back`}>
                 <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
               </filter>
               <rect width="100%" height="100%" filter={`url(#${grainId}-back)`} />
             </svg>
 
-            {/* Centered Brass Medallion */}
-            <div className="relative z-10 flex flex-col items-center justify-center rounded-full bg-[#1A0E09]/92 border border-[#D4A853]/45 p-2.5 shadow-lg">
+            <div className="relative z-10 flex flex-col items-center justify-center rounded-full bg-[#101218]/95 border border-[#C8A252]/55 p-2.5 shadow-lg">
               <svg
                 viewBox="0 0 80 80"
-                className={`${iconSizes} text-[#E7C679]`}
+                className={`${backIconSizes} text-[#E2BE74]`}
                 fill="none"
                 aria-hidden="true"
               >
-                <circle cx="40" cy="40" r="30" stroke="currentColor" strokeWidth="2.2" opacity="0.4" />
+                <circle cx="40" cy="40" r="30" stroke="#8C1D24" strokeWidth="2.5" opacity="0.7" />
                 <path
                   d="M31 31 C31 24 49 24 49 32 C49 38 40 39 40 46"
                   stroke="currentColor"
@@ -368,39 +383,38 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             </div>
             {size !== 'sm' && (
               <div
-                className="relative z-10 mt-2.5 flex items-center gap-1.5 text-[10px] tracking-[0.25em] text-[#D4A853]/75"
+                className="relative z-10 mt-2.5 flex items-center gap-1.5 text-[10px] tracking-[0.25em] text-[#C8A252]/80"
                 dir="ltr"
                 aria-hidden="true"
               >
                 <span>♠</span>
-                <span>♥</span>
+                <span className="text-[#D94B54]">♥</span>
                 <span>♦</span>
               </div>
             )}
             {interactive && size !== 'sm' && (
-              <span className="mt-2 px-2.5 py-0.5 rounded bg-[#1A0E09]/85 text-[11px] font-medium tracking-wide text-[#E6D9C0] relative z-10">
+              <span className="mt-2 px-2.5 py-0.5 rounded bg-[#0C0E13]/90 border border-[#C8A252]/25 text-[11px] font-medium tracking-wide text-[#EDE3D2] relative z-10">
                 {t('cardBackPrompt')}
               </span>
             )}
           </div>
 
-          {/* Card Front: Full Poker Deck Indices + Faction Cardstock + Role Glyph + Localized Copy */}
+          {/* Card Front: Full Illustrated Poker Card */}
           <div
-            className={`card-face card-face-front rounded-[inherit] border border-[#D4A853]/30 shadow-2xl flex flex-col justify-between overflow-hidden ${paddingSizes} ${
+            className={`card-face card-face-front rounded-[inherit] border border-[#C8A252]/40 shadow-2xl flex flex-col justify-between overflow-hidden ${paddingSizes} ${
               isFaceUp && !isDead ? 'animate-reveal-glow' : ''
             }`}
             style={{ backgroundColor: role.cardBg, color: role.cardText }}
           >
-            {/* Cardstock micro-grain */}
-            <svg className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.055]" aria-hidden="true">
+            <svg className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.06]" aria-hidden="true">
               <filter id={`${grainId}-front`}>
                 <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
               </filter>
               <rect width="100%" height="100%" filter={`url(#${grainId}-front)`} />
             </svg>
-            {/* Inner brass/ivory hairline frame */}
+            {/* Inner aged-gold hairline frame */}
             <div
-              className={`pointer-events-none absolute ${frameInset} border border-[#D4A853]/30`}
+              className={`pointer-events-none absolute ${frameInset} border border-[#C8A252]/35`}
               aria-hidden="true"
             />
 
@@ -408,7 +422,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             <div
               dir="ltr"
               className={`pointer-events-none absolute ${pipCornerOffset} z-10 flex flex-col items-center font-mono-nums font-bold leading-none select-none`}
-              style={{ color: role.cardText }}
+              style={{ color: suitAccentColor }}
               aria-hidden="true"
             >
               <span className={pipTextSize}>{pokerMeta.rank}</span>
@@ -419,7 +433,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             <div
               dir="ltr"
               className={`pointer-events-none absolute ${pipCornerBottomOffset} rotate-180 z-10 flex flex-col items-center font-mono-nums font-bold leading-none select-none`}
-              style={{ color: role.cardText }}
+              style={{ color: suitAccentColor }}
               aria-hidden="true"
             >
               <span className={pipTextSize}>{pokerMeta.rank}</span>
@@ -428,18 +442,18 @@ export const RoleCard: React.FC<RoleCardProps> = ({
 
             {/* Top Centered Team Tag */}
             <div
-              className="relative z-10 flex items-center justify-center gap-1 text-[11px] font-semibold tracking-wide px-4"
+              className="relative z-10 flex items-center justify-center gap-1 text-[10px] sm:text-[11px] font-semibold tracking-wide px-4"
               style={{ color: role.cardMuted }}
             >
               <TeamBadgeGlyph team={role.team} />
               <span>{roleCopy.teamLabel}</span>
             </div>
 
-            {/* Centered Large Geometric SVG Icon */}
-            <div className="relative z-10 flex items-center justify-center my-auto py-1">
-              <RoleGlyph
+            {/* Custom Illustrated Character Cameo Portrait */}
+            <div className="relative z-10 flex items-center justify-center my-auto">
+              <RolePortrait
                 roleId={roleId}
-                className={iconSizes}
+                className={portraitSizes}
                 drawAnimate={isFaceUp && !reducedMotion}
               />
             </div>
@@ -447,17 +461,17 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             {/* Bottom Role Name + One-line Ability Description */}
             <div
               dir={isRtl ? 'rtl' : 'ltr'}
-              className="relative z-10 space-y-0.5 text-center px-3 pb-1"
+              className="relative z-10 space-y-0.5 text-center px-3 pb-0.5"
             >
               <h3 className={`font-display font-bold tracking-tight ${titleSizes}`}>
                 {roleCopy.name}
               </h3>
-              <p className={`${descSizes} line-clamp-3`} style={{ color: role.cardMuted }}>
+              <p className={`${descSizes} line-clamp-2`} style={{ color: role.cardMuted }}>
                 {roleCopy.oneLineAbility}
               </p>
             </div>
 
-            {/* Death Crack Overlay */}
+            {/* Death Crack + Crimson Blood Fracture Overlay */}
             {isDead && (
               <svg
                 viewBox="0 0 200 300"
@@ -467,23 +481,22 @@ export const RoleCard: React.FC<RoleCardProps> = ({
               >
                 <path
                   d="M110 0 L95 58 L122 104 L88 164 L118 228 L102 300"
-                  stroke="rgba(255,255,255,0.65)"
-                  strokeWidth="2.2"
+                  stroke="rgba(220,38,38,0.8)"
+                  strokeWidth="2.4"
                 />
                 <path
                   d="M95 58 L48 88 L16 74"
-                  stroke="rgba(255,255,255,0.5)"
-                  strokeWidth="2"
+                  stroke="rgba(237,227,210,0.55)"
+                  strokeWidth="1.8"
                 />
                 <path
                   d="M88 164 L145 190 L188 176"
-                  stroke="rgba(255,255,255,0.5)"
-                  strokeWidth="2"
+                  stroke="rgba(237,227,210,0.55)"
+                  strokeWidth="1.8"
                 />
               </svg>
             )}
 
-            {/* Ability Effect Overlay */}
             {activeEffect && <AbilityEffectOverlay effect={activeEffect} />}
           </div>
         </div>

@@ -48,10 +48,10 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
   const subheadline = formatMsg(state.winners?.subheadlineMsg, state.winners?.subheadline || '');
 
   return (
-    <div className="min-h-screen text-[#F7F0DF] pb-16">
-      <header className="sticky top-0 z-30 bg-[#1B0E09]/92 backdrop-blur-md border-b border-[#D4A853]/25">
+    <div className="min-h-screen text-[#EDE3D2] pb-16">
+      <header className="sticky top-0 z-30 bg-[#0C0E13]/92 backdrop-blur-md border-b border-[#C8A252]/25">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <span className="font-display font-bold text-lg text-[#E7C679] whitespace-nowrap">
+          <span className="font-display font-bold text-lg text-[#E6C987] whitespace-nowrap">
             {t('brand')}
           </span>
           <div className="flex items-center gap-2 shrink-0">
@@ -60,7 +60,7 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
               <button
                 type="button"
                 onClick={onReturnToLobby}
-                className="min-h-[38px] px-3.5 rounded-xl bg-[#991B1B] border border-[#D4A853]/30 text-[#F7F0DF] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#B91C1C] whitespace-nowrap"
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#8C1D24] border border-[#C8A252]/35 text-[#EDE3D2] text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#A8242C] whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 {t('playAgain')}
@@ -69,7 +69,7 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
             <button
               type="button"
               onClick={onLeaveRoom}
-              className="min-h-[38px] px-3 rounded-xl text-xs font-semibold text-[#CBBBA0] hover:text-white hover:bg-white/5 whitespace-nowrap"
+              className="min-h-[38px] px-3 rounded-xl text-xs font-semibold text-[#9CA3B5] hover:text-[#EDE3D2] hover:bg-white/5 whitespace-nowrap"
             >
               {t('exitBtn')}
             </button>
@@ -78,23 +78,23 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
-        <section className="bg-[#21110B]/95 border border-[#D4A853]/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#D4A853]/15 border border-[#D4A853]/40 text-[#E7C679] flex items-center justify-center mx-auto">
+        <section className="bg-[#161922]/95 border border-[#C8A252]/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#8C1D24]/30 border border-[#C8A252]/45 text-[#E6C987] flex items-center justify-center mx-auto">
             <Trophy className="w-6 h-6" />
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F7F0DF]">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#EDE3D2]">
             {headline}
           </h1>
-          <p className="text-sm sm:text-base text-[#E5D7BF] max-w-xl mx-auto">{subheadline}</p>
+          <p className="text-sm sm:text-base text-[#C8BFA8] max-w-xl mx-auto">{subheadline}</p>
           {state.winners && state.winners.jesterWinnerNames.length > 0 && (
-            <p className="text-sm font-semibold text-[#E7C679] pt-1">
+            <p className="text-sm font-semibold text-[#E6C987] pt-1">
               {t('jesterSoloWin')} {state.winners.jesterWinnerNames.join(', ')}
             </p>
           )}
         </section>
 
         <section className="space-y-4">
-          <h2 className="font-display text-2xl font-bold text-[#F7F0DF]">{t('allRolesRevealed')}</h2>
+          <h2 className="font-display text-2xl font-bold text-[#EDE3D2]">{t('allRolesRevealed')}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 justify-items-center">
             {activePlayers.map((p) => (
               <div key={p.id} className="flex flex-col items-center gap-2">
@@ -105,8 +105,8 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
                   size="sm"
                 />
                 <div className="text-center">
-                  <div className="text-xs font-bold text-[#F7F0DF]">{p.name}</div>
-                  <div className="text-[11px] text-[#CBBBA0]">
+                  <div className="text-xs font-bold text-[#EDE3D2]">{p.name}</div>
+                  <div className="text-[11px] text-[#9CA3B5]">
                     {p.alive
                       ? t('survivedTag')
                       : t('eliminatedRoundFull', { n: p.eliminatedRound ?? '?' })}
@@ -117,13 +117,13 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
           </div>
         </section>
 
-        <section className="bg-[#21110B]/95 border border-[#D4A853]/25 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+        <section className="bg-[#161922]/95 border border-[#C8A252]/25 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-bold text-[#F7F0DF]">
+              <h2 className="font-display text-xl font-bold text-[#EDE3D2]">
                 {t('timelineReplayTitle')}
               </h2>
-              <p className="text-xs text-[#CBBBA0]">{t('timelineReplaySub')}</p>
+              <p className="text-xs text-[#9CA3B5]">{t('timelineReplaySub')}</p>
             </div>
             <div className="flex items-center gap-1.5">
               <button
@@ -133,7 +133,7 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
                   setReplayIndex((i) => Math.max(0, i - 1));
                 }}
                 disabled={replayIndex <= 0}
-                className="min-h-[40px] min-w-[40px] rounded-xl border border-[#D4A853]/25 bg-[#0B251A] flex items-center justify-center hover:bg-[#113526] disabled:opacity-40"
+                className="min-h-[40px] min-w-[40px] rounded-xl border border-[#C8A252]/25 bg-[#0E1117] flex items-center justify-center hover:bg-[#1E2330] disabled:opacity-40"
                 aria-label="Previous event"
               >
                 <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
@@ -148,7 +148,7 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
                     setAutoPlaying((a) => !a);
                   }
                 }}
-                className="min-h-[40px] px-3.5 rounded-xl bg-[#D4A853] text-[#1A0E09] text-xs font-bold inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-3.5 rounded-xl bg-[#C8A252] text-[#0E0F14] text-xs font-bold inline-flex items-center justify-center gap-1.5"
               >
                 {autoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 {autoPlaying
@@ -164,7 +164,7 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
                   setReplayIndex((i) => Math.min(state.timeline.length, i + 1));
                 }}
                 disabled={replayIndex >= state.timeline.length}
-                className="min-h-[40px] min-w-[40px] rounded-xl border border-[#D4A853]/25 bg-[#0B251A] flex items-center justify-center hover:bg-[#113526] disabled:opacity-40"
+                className="min-h-[40px] min-w-[40px] rounded-xl border border-[#C8A252]/25 bg-[#0E1117] flex items-center justify-center hover:bg-[#1E2330] disabled:opacity-40"
                 aria-label="Next event"
               >
                 <ChevronRight className="w-4 h-4 rtl:rotate-180" />
@@ -172,23 +172,23 @@ export const GameOverView: React.FC<GameOverViewProps> = ({
             </div>
           </div>
 
-          <div className="divide-y divide-[#D4A853]/15 max-h-96 overflow-y-auto pe-1">
+          <div className="divide-y divide-[#C8A252]/15 max-h-96 overflow-y-auto pe-1">
             {visibleTimeline.length === 0 ? (
-              <p className="text-xs text-[#CBBBA0]/75 py-8 text-center">{t('timelineEmpty')}</p>
+              <p className="text-xs text-[#9CA3B5]/75 py-8 text-center">{t('timelineEmpty')}</p>
             ) : (
               visibleTimeline.map((entry, idx) => (
                 <div key={entry.id} className="py-3 flex items-start gap-3 text-sm">
                   <span
                     dir="ltr"
-                    className="font-mono-nums text-xs font-bold text-[#E7C679] w-7 shrink-0 pt-0.5"
+                    className="font-mono-nums text-xs font-bold text-[#E6C987] w-7 shrink-0 pt-0.5"
                   >
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-semibold text-[#CBBBA0]">
+                    <div className="text-[11px] font-semibold text-[#9CA3B5]">
                       {t('roundLabel', { n: entry.round })} · {tPhase(entry.phase, entry.round)}
                     </div>
-                    <p className="text-[#EFE6D2] mt-0.5">
+                    <p className="text-[#E6DDD0] mt-0.5">
                       {formatMsg(entry.summaryMsg, entry.summary)}
                     </p>
                   </div>

@@ -258,8 +258,8 @@ export default function App() {
 
       {errorMsg && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[calc(100%-2rem)]">
-          <div className="bg-[#7F1D1D] border border-[#D4A853]/50 text-[#F7F0DF] px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-semibold">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-[#E7C679]" />
+          <div className="bg-[#7A181F] border border-[#C8A252]/55 text-[#EDE3D2] px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[#E6C987]" />
             <span>{errorMsg}</span>
           </div>
         </div>
@@ -322,14 +322,14 @@ export default function App() {
           />
         )
       ) : (
-        <div className="min-h-screen text-[#F7F0DF] flex flex-col">
-          <header className="border-b border-[#D4A853]/25 bg-[#1B0E09]/90 backdrop-blur-md">
+        <div className="min-h-screen text-[#EDE3D2] flex flex-col">
+          <header className="border-b border-[#C8A252]/25 bg-[#0C0E13]/92 backdrop-blur-md">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="font-display font-bold text-lg sm:text-xl tracking-wide text-[#E7C679] whitespace-nowrap shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="font-display font-bold text-lg sm:text-xl tracking-wide text-[#E6C987] whitespace-nowrap shrink-0">
                   {t('brand')}
                 </span>
-                <span className="hidden sm:inline text-xs text-[#D4A853]/65 font-mono-nums" dir="ltr">
+                <span className="hidden sm:inline text-xs text-[#A8242C]/85 font-mono-nums" dir="ltr">
                   ♠ ♥ ♦
                 </span>
               </div>
@@ -338,7 +338,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="min-h-[38px] min-w-[38px] rounded-lg border border-[#D4A853]/25 bg-[#0B251A] flex items-center justify-center text-[#EFE6D2] hover:bg-[#113526]"
+                  className="min-h-[38px] min-w-[38px] rounded-lg border border-[#C8A252]/25 bg-[#161922] flex items-center justify-center text-[#EDE3D2] hover:bg-[#1E222E]"
                   aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
                 >
                   {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -346,14 +346,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={toggleReducedMotion}
-                  className="hidden md:inline-flex items-center justify-center min-h-[38px] px-3 rounded-lg border border-[#D4A853]/25 bg-[#0B251A] text-xs font-semibold text-[#EFE6D2] hover:bg-[#113526] whitespace-nowrap"
+                  className="hidden md:inline-flex items-center justify-center min-h-[38px] px-3 rounded-lg border border-[#C8A252]/25 bg-[#161922] text-xs font-semibold text-[#EDE3D2] hover:bg-[#1E222E] whitespace-nowrap"
                 >
                   {reducedMotion ? t('motionReduced') : t('motionFull')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setView('gallery')}
-                  className="min-h-[38px] px-3 sm:px-3.5 rounded-lg bg-[#D4A853] text-[#1A0E09] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#E2BA6A] whitespace-nowrap"
+                  className="min-h-[38px] px-3 sm:px-3.5 rounded-lg bg-[#C8A252] text-[#0E0F14] text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-[#D8B465] whitespace-nowrap"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
                   <span className="hidden xs:inline sm:inline">{t('cardGallery')}</span>
@@ -365,22 +365,22 @@ export default function App() {
           <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-6">
               <div className="space-y-3">
-                <p className="text-xs font-semibold tracking-wider text-[#E7C679]">
+                <p className="text-xs font-semibold tracking-wider text-[#C8A252]">
                   {t('kickerHome')}
                 </p>
-                <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#F7F0DF] text-balance leading-[1.15]">
+                <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-[#EDE3D2] text-balance leading-[1.15]">
                   {t('heroTitle')}
                 </h1>
-                <p className="text-sm sm:text-base text-[#E5D7BF] leading-relaxed max-w-lg">
+                <p className="text-sm sm:text-base text-[#A8A095] leading-relaxed max-w-lg">
                   {t('heroBody')}
                 </p>
               </div>
 
-              <div className="bg-[#21110B]/95 border border-[#D4A853]/30 rounded-3xl p-5 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] space-y-5">
+              <div className="bg-[#161922]/95 border border-[#C8A252]/30 rounded-3xl p-5 sm:p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] space-y-5">
                 <div>
                   <label
                     htmlFor="player-name-input"
-                    className="block text-xs font-semibold text-[#E5D7BF] mb-1.5"
+                    className="block text-xs font-semibold text-[#C8BFA8] mb-1.5"
                   >
                     {t('aliasLabel')}
                   </label>
@@ -391,7 +391,7 @@ export default function App() {
                     onChange={(e) => setPlayerName(e.target.value)}
                     placeholder={t('aliasPlaceholder')}
                     maxLength={20}
-                    className="w-full min-h-[48px] px-4 rounded-xl border border-[#D4A853]/25 bg-[#0B251A] text-sm font-medium text-[#F7F0DF] placeholder:text-[#9CB8AA]/60 focus:outline-none focus:border-[#D4A853]"
+                    className="w-full min-h-[48px] px-4 rounded-xl border border-[#C8A252]/25 bg-[#0E1117] text-sm font-medium text-[#EDE3D2] placeholder:text-[#787F91] focus:outline-none focus:border-[#C8A252]"
                   />
                 </div>
 
@@ -400,7 +400,7 @@ export default function App() {
                     <button
                       type="submit"
                       disabled={connecting}
-                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#991B1B] border border-[#D4A853]/30 text-[#F7F0DF] font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#B91C1C] disabled:opacity-50 transition-colors shadow-lg"
+                      className="w-full min-h-[48px] px-4 rounded-xl bg-[#8C1D24] border border-[#C8A252]/35 text-[#EDE3D2] font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#A8242C] disabled:opacity-50 transition-colors shadow-lg"
                     >
                       <PlusCircle className="w-4 h-4 shrink-0" />
                       <span className="whitespace-nowrap">{t('openNewTable')}</span>
@@ -416,27 +416,27 @@ export default function App() {
                       placeholder={t('codePlaceholder')}
                       maxLength={6}
                       aria-label={t('codePlaceholder')}
-                      className="w-24 min-h-[48px] px-3 rounded-xl border border-[#D4A853]/25 bg-[#0B251A] font-mono-nums text-sm font-bold uppercase text-center text-[#E7C679] placeholder:text-[#9CB8AA]/60 focus:outline-none focus:border-[#D4A853]"
+                      className="w-24 min-h-[48px] px-3 rounded-xl border border-[#C8A252]/25 bg-[#0E1117] font-mono-nums text-sm font-bold uppercase text-center text-[#E6C987] placeholder:text-[#787F91] focus:outline-none focus:border-[#C8A252]"
                     />
                     <button
                       type="submit"
                       disabled={connecting}
-                      className="flex-1 min-h-[48px] px-3 rounded-xl border border-[#D4A853]/45 bg-[#0F3525] text-[#F7F0DF] font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-[#144430] disabled:opacity-50 transition-colors"
+                      className="flex-1 min-h-[48px] px-3 rounded-xl border border-[#C8A252]/40 bg-[#1B1F2A] text-[#EDE3D2] font-semibold text-sm inline-flex items-center justify-center gap-1.5 hover:bg-[#232836] disabled:opacity-50 transition-colors"
                     >
-                      <LogIn className="w-4 h-4 text-[#D4A853] shrink-0" />
+                      <LogIn className="w-4 h-4 text-[#C8A252] shrink-0" />
                       <span className="whitespace-nowrap">{t('joinTable')}</span>
                     </button>
                   </form>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[#CBBBA0]">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#9CA3B5]">
                 <button
                   type="button"
                   onClick={() => setView('gallery')}
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#E7C679] hover:underline"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#E6C987] hover:underline"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#D4A853]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#C8A252]" />
                   {t('inspectCardsLink')}
                 </button>
                 <span aria-hidden="true">·</span>
@@ -488,7 +488,7 @@ export default function App() {
                   />
                 </div>
               </div>
-              <p className="mt-5 text-xs text-[#CBBBA0] text-center">{t('tapCardFlipHint')}</p>
+              <p className="mt-5 text-xs text-[#9CA3B5] text-center">{t('tapCardFlipHint')}</p>
             </div>
           </main>
         </div>

@@ -85,8 +85,8 @@ export const LanguageToggle: React.FC<{ lightMode?: boolean }> = ({ lightMode = 
     <div
       className={`inline-flex items-center rounded-lg border p-0.5 shrink-0 ${
         lightMode
-          ? 'border-[#C4A876] bg-[#E5D7BA]'
-          : 'border-[#D4A853]/30 bg-[#120A07]/90'
+          ? 'border-[#D99B38]/35 bg-[#1B1714]/90'
+          : 'border-[#C8A252]/30 bg-[#0E1016]/90'
       }`}
       role="group"
       aria-label="Language switch"
@@ -97,12 +97,8 @@ export const LanguageToggle: React.FC<{ lightMode?: boolean }> = ({ lightMode = 
         onClick={() => setLang('en')}
         className={`min-h-[34px] px-2.5 rounded-md text-[11px] font-bold tracking-wide transition-colors whitespace-nowrap ${
           lang === 'en'
-            ? lightMode
-              ? 'bg-[#991B1B] text-[#F7F0DF]'
-              : 'bg-[#D4A853] text-[#1A0E09]'
-            : lightMode
-              ? 'text-[#4A3222] hover:bg-[#D8C5A0]'
-              : 'text-[#D6C7B2] hover:text-[#F7F0DF]'
+            ? 'bg-[#8C1D24] text-[#EDE3D2]'
+            : 'text-[#A69D8E] hover:text-[#EDE3D2]'
         }`}
       >
         EN
@@ -112,12 +108,8 @@ export const LanguageToggle: React.FC<{ lightMode?: boolean }> = ({ lightMode = 
         onClick={() => setLang('ar')}
         className={`min-h-[34px] px-2.5 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap ${
           lang === 'ar'
-            ? lightMode
-              ? 'bg-[#991B1B] text-[#F7F0DF]'
-              : 'bg-[#D4A853] text-[#1A0E09]'
-            : lightMode
-              ? 'text-[#4A3222] hover:bg-[#D8C5A0]'
-              : 'text-[#D6C7B2] hover:text-[#F7F0DF]'
+            ? 'bg-[#8C1D24] text-[#EDE3D2]'
+            : 'text-[#A69D8E] hover:text-[#EDE3D2]'
         }`}
       >
         العربية

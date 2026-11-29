@@ -75,18 +75,18 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
   };
 
   return (
-    <div className="min-h-screen text-[#F7F0DF] pb-12">
-      <header className="sticky top-0 z-30 bg-[#1B0E09]/92 backdrop-blur-md border-b border-[#D4A853]/25">
+    <div className="min-h-screen text-[#EDE3D2] pb-12">
+      <header className="sticky top-0 z-30 bg-[#0C0E13]/92 backdrop-blur-md border-b border-[#C8A252]/25">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[44px] px-2 -ms-2 inline-flex items-center gap-2 text-sm font-semibold text-[#E7C679] hover:text-[#F7F0DF] whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-2 -ms-2 inline-flex items-center gap-2 text-sm font-semibold text-[#E6C987] hover:text-[#EDE3D2] whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
             <span>{t('back')}</span>
           </button>
-          <span className="font-display font-bold text-base sm:text-lg tracking-wide text-[#E7C679] whitespace-nowrap truncate">
+          <span className="font-display font-bold text-base sm:text-lg tracking-wide text-[#E6C987] whitespace-nowrap truncate">
             {t('galleryTitle')}
           </span>
           <div className="flex items-center gap-2 shrink-0">
@@ -94,7 +94,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
             <button
               type="button"
               onClick={onToggleReducedMotion}
-              className="hidden sm:inline-flex items-center justify-center min-h-[38px] px-3 rounded-lg border border-[#D4A853]/25 bg-[#0B251A] text-xs font-semibold text-[#EFE6D2] hover:bg-[#113526] whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center min-h-[38px] px-3 rounded-lg border border-[#C8A252]/25 bg-[#161922] text-xs font-semibold text-[#EDE3D2] hover:bg-[#1E222E] whitespace-nowrap shrink-0"
             >
               {reducedMotion ? t('motionReduced') : t('motionFull')}
             </button>
@@ -103,7 +103,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-[#21110B]/95 border border-[#D4A853]/25 rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start bg-[#161922]/95 border border-[#C8A252]/25 rounded-3xl p-5 sm:p-8 shadow-2xl">
           <div className="lg:col-span-5 flex flex-col items-center justify-center py-2 relative">
             {cardState === 'dead' && !reducedMotion && (
               <div
@@ -111,7 +111,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                 className="pointer-events-none absolute inset-0 rounded-2xl animate-red-vignette"
                 style={{
                   background:
-                    'radial-gradient(circle, transparent 42%, rgba(220,38,38,0.5) 100%)',
+                    'radial-gradient(circle, transparent 42%, rgba(168,36,44,0.52) 100%)',
                 }}
               />
             )}
@@ -131,13 +131,13 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
               replayKey={replayKey}
             />
 
-            <p className="mt-4 text-xs text-[#CBBBA0] text-center">{t('tapToggleCard')}</p>
+            <p className="mt-4 text-xs text-[#9CA3B5] text-center">{t('tapToggleCard')}</p>
           </div>
 
           <div className="lg:col-span-7 space-y-6">
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-[#D4A853]">
-                <span dir="ltr" className="font-mono-nums text-sm text-[#E7C679]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-[#C8A252]">
+                <span dir="ltr" className="font-mono-nums text-sm text-[#E6C987]">
                   {pokerMeta.rank}
                   {pokerMeta.suitSymbol}
                 </span>
@@ -146,19 +146,19 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                   {roleCopy.teamLabel} · {roleCopy.actionTiming}
                 </span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-[#F7F0DF]">
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-1 text-[#EDE3D2]">
                 {roleCopy.name}
               </h1>
-              <p className="text-sm sm:text-base text-[#E5D7BF] mt-2 leading-relaxed">
+              <p className="text-sm sm:text-base text-[#C8BFA8] mt-2 leading-relaxed">
                 {roleCopy.detailedRules}
               </p>
-              <p className="text-xs font-medium text-[#CBBBA0] mt-2">
+              <p className="text-xs font-medium text-[#9CA3B5] mt-2">
                 {t('winConditionLabel')}: {roleCopy.winCondition}
               </p>
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-[#E5D7BF]">{t('cardState')}</div>
+              <div className="text-xs font-semibold text-[#C8BFA8]">{t('cardState')}</div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -166,10 +166,10 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                     soundEngine.playFlip();
                     setCardState('hidden');
                   }}
-                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
+                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
                     cardState === 'hidden'
-                      ? 'bg-[#D4A853] text-[#1A0E09]'
-                      : 'bg-[#0B251A] border border-[#D4A853]/20 text-[#EFE6D2] hover:bg-[#113526]'
+                      ? 'bg-[#C8A252] text-[#0E0F14]'
+                      : 'bg-[#0E1117] border border-[#C8A252]/20 text-[#EDE3D2] hover:bg-[#1C212E]'
                   }`}
                 >
                   <EyeOff className="w-4 h-4" />
@@ -178,10 +178,10 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                 <button
                   type="button"
                   onClick={triggerReveal}
-                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
+                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
                     cardState === 'revealed'
-                      ? 'bg-[#D4A853] text-[#1A0E09]'
-                      : 'bg-[#0B251A] border border-[#D4A853]/20 text-[#EFE6D2] hover:bg-[#113526]'
+                      ? 'bg-[#C8A252] text-[#0E0F14]'
+                      : 'bg-[#0E1117] border border-[#C8A252]/20 text-[#EDE3D2] hover:bg-[#1C212E]'
                   }`}
                 >
                   <Eye className="w-4 h-4" />
@@ -190,10 +190,10 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                 <button
                   type="button"
                   onClick={triggerDeath}
-                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
+                  className={`min-h-[44px] px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
                     cardState === 'dead'
-                      ? 'bg-[#991B1B] text-white border border-red-400/50'
-                      : 'bg-[#0B251A] border border-[#D4A853]/20 text-[#EFE6D2] hover:bg-[#113526]'
+                      ? 'bg-[#8C1D24] text-[#EDE3D2] border border-[#E6C987]/50'
+                      : 'bg-[#0E1117] border border-[#C8A252]/20 text-[#EDE3D2] hover:bg-[#1C212E]'
                   }`}
                 >
                   <Skull className="w-4 h-4" />
@@ -206,7 +206,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                     setActiveEffect(null);
                     setReplayKey((k) => k + 1);
                   }}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-[#0B251A] border border-[#D4A853]/20 text-[#EFE6D2] hover:bg-[#113526] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl bg-[#0E1117] border border-[#C8A252]/20 text-[#EDE3D2] hover:bg-[#1C212E] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   {t('reset')}
@@ -215,12 +215,12 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-[#E5D7BF]">{t('abilityAnimations')}</div>
+              <div className="text-xs font-semibold text-[#C8BFA8]">{t('abilityAnimations')}</div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => triggerEffect('shield')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#C8A252]/20 bg-[#0E1117] hover:bg-[#1C212E] text-xs font-semibold text-[#EDE3D2] inline-flex items-center justify-center gap-1.5"
                 >
                   <Shield className="w-4 h-4 text-teal-400" />
                   {t('shieldAnim')}
@@ -228,7 +228,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                 <button
                   type="button"
                   onClick={() => triggerEffect('lens')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#C8A252]/20 bg-[#0E1117] hover:bg-[#1C212E] text-xs font-semibold text-[#EDE3D2] inline-flex items-center justify-center gap-1.5"
                 >
                   <Search className="w-4 h-4 text-sky-400" />
                   {t('lensAnim')}
@@ -236,7 +236,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                 <button
                   type="button"
                   onClick={() => triggerEffect('arrow')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#C8A252]/20 bg-[#0E1117] hover:bg-[#1C212E] text-xs font-semibold text-[#EDE3D2] inline-flex items-center justify-center gap-1.5"
                 >
                   <Crosshair className="w-4 h-4 text-emerald-400" />
                   {t('arrowAnim')}
@@ -244,7 +244,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                 <button
                   type="button"
                   onClick={() => triggerEffect('stop')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#C8A252]/20 bg-[#0E1117] hover:bg-[#1C212E] text-xs font-semibold text-[#EDE3D2] inline-flex items-center justify-center gap-1.5"
                 >
                   <Hand className="w-4 h-4 text-amber-400" />
                   {t('stopAnim')}
@@ -252,9 +252,9 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                 <button
                   type="button"
                   onClick={() => triggerEffect('gavel')}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF] inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-xl border border-[#C8A252]/20 bg-[#0E1117] hover:bg-[#1C212E] text-xs font-semibold text-[#EDE3D2] inline-flex items-center justify-center gap-1.5"
                 >
-                  <Gavel className="w-4 h-4 text-amber-200" />
+                  <Gavel className="w-4 h-4 text-[#E6C987]" />
                   {t('gavelAnim')}
                 </button>
               </div>
@@ -265,10 +265,10 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#F7F0DF]">{t('all14Cards')}</h2>
-              <p className="text-xs text-[#CBBBA0]">{t('selectCardHint')}</p>
+              <h2 className="font-display text-2xl font-bold text-[#EDE3D2]">{t('all14Cards')}</h2>
+              <p className="text-xs text-[#9CA3B5]">{t('selectCardHint')}</p>
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#21110B] border border-[#D4A853]/25 rounded-xl w-fit">
+            <div className="flex items-center gap-1 p-1 bg-[#161922] border border-[#C8A252]/25 rounded-xl w-fit">
               {(['all', 'town', 'mafia', 'neutral'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -276,8 +276,8 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                   onClick={() => setTeamFilter(tab)}
                   className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     teamFilter === tab
-                      ? 'bg-[#D4A853] text-[#1A0E09] shadow-sm'
-                      : 'text-[#E5D7BF] hover:text-white'
+                      ? 'bg-[#C8A252] text-[#0E0F14] shadow-sm'
+                      : 'text-[#C8BFA8] hover:text-[#EDE3D2]'
                   }`}
                 >
                   {tab === 'all' ? t('all') : tTeam(tab)}
@@ -310,7 +310,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
                     }
                   }}
                   className={`p-1.5 rounded-2xl transition-transform cursor-pointer ${
-                    isSelected ? 'ring-2 ring-[#D4A853] scale-[1.02]' : 'hover:-translate-y-1'
+                    isSelected ? 'ring-2 ring-[#C8A252] scale-[1.02]' : 'hover:-translate-y-1'
                   }`}
                 >
                   <RoleCard

@@ -72,7 +72,7 @@ export const TimerRing: React.FC<TimerRingProps> = ({
             cy="22"
             r={radius}
             fill="none"
-            stroke={isNight ? 'rgba(212,168,83,0.2)' : 'rgba(36,22,14,0.16)'}
+            stroke="rgba(200,162,82,0.22)"
             strokeWidth="3.5"
           />
           <circle
@@ -80,7 +80,7 @@ export const TimerRing: React.FC<TimerRingProps> = ({
             cy="22"
             r={radius}
             fill="none"
-            stroke={urgent ? '#DC2626' : isNight ? '#D4A853' : '#991B1B'}
+            stroke={urgent ? '#DC2626' : isNight ? '#C8A252' : '#E2A444'}
             strokeWidth="3.5"
             strokeLinecap="round"
             strokeDasharray={circumference}
@@ -90,11 +90,7 @@ export const TimerRing: React.FC<TimerRingProps> = ({
         </svg>
         <span
           className={`absolute font-mono-nums text-xs font-bold ${
-            urgent
-              ? 'text-red-500'
-              : isNight
-                ? 'text-[#F7F0DF]'
-                : 'text-[#24160E]'
+            urgent ? 'text-red-500' : 'text-[#EDE3D2]'
           }`}
         >
           {paused ? 'II' : secondsLeft}

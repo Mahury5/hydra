@@ -53,13 +53,13 @@ function InlineQrSvg({ url }: { url: string }) {
   return (
     <svg
       viewBox={`-2 -2 ${matrix.size + 4} ${matrix.size + 4}`}
-      className="w-36 h-36 rounded-xl bg-[#F7F0DF] p-2 border border-[#D4A853]/45 shrink-0"
+      className="w-36 h-36 rounded-xl bg-[#EDE3D2] p-2 border border-[#C8A252]/45 shrink-0"
       role="img"
       aria-label="QR code to join room"
     >
-      <rect x="-2" y="-2" width={matrix.size + 4} height={matrix.size + 4} fill="#F7F0DF" />
+      <rect x="-2" y="-2" width={matrix.size + 4} height={matrix.size + 4} fill="#EDE3D2" />
       {matrix.cells.map((c, idx) => (
-        <rect key={idx} x={c.x} y={c.y} width={1} height={1} fill="#1A0E09" />
+        <rect key={idx} x={c.x} y={c.y} width={1} height={1} fill="#0E0F14" />
       ))}
     </svg>
   );
@@ -133,16 +133,16 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen text-[#F7F0DF] pb-24 lg:pb-12">
-      <header className="sticky top-0 z-30 bg-[#1B0E09]/92 backdrop-blur-md border-b border-[#D4A853]/25">
+    <div className="min-h-screen text-[#EDE3D2] pb-24 lg:pb-12">
+      <header className="sticky top-0 z-30 bg-[#0C0E13]/92 backdrop-blur-md border-b border-[#C8A252]/25">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="font-display font-bold text-lg tracking-wide text-[#E7C679] whitespace-nowrap shrink-0">
+            <span className="font-display font-bold text-lg tracking-wide text-[#E6C987] whitespace-nowrap shrink-0">
               {t('brand')}
             </span>
-            <span className="text-xs font-semibold text-[#CBBBA0] whitespace-nowrap truncate">
+            <span className="text-xs font-semibold text-[#9CA3B5] whitespace-nowrap truncate">
               {t('tableLabel')}{' '}
-              <span dir="ltr" className="font-mono-nums text-[#E7C679]">
+              <span dir="ltr" className="font-mono-nums text-[#E6C987]">
                 {state.roomCode}
               </span>
             </span>
@@ -152,15 +152,15 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             <button
               type="button"
               onClick={onOpenGallery}
-              className="min-h-[38px] px-3 rounded-lg border border-[#D4A853]/25 bg-[#0B251A] text-xs font-semibold text-[#F7F0DF] hover:bg-[#113526] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3 rounded-lg border border-[#C8A252]/25 bg-[#161922] text-xs font-semibold text-[#EDE3D2] hover:bg-[#1E222E] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#D4A853]" />
+              <BookOpen className="w-3.5 h-3.5 text-[#C8A252]" />
               <span className="hidden sm:inline">{t('roleGuide')}</span>
             </button>
             <button
               type="button"
               onClick={onLeaveRoom}
-              className="min-h-[38px] px-3 rounded-lg text-xs font-semibold text-[#CBBBA0] hover:text-white hover:bg-white/5 whitespace-nowrap"
+              className="min-h-[38px] px-3 rounded-lg text-xs font-semibold text-[#9CA3B5] hover:text-[#EDE3D2] hover:bg-white/5 whitespace-nowrap"
             >
               {t('leave')}
             </button>
@@ -171,26 +171,26 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="bg-[#21110B]/95 border border-[#D4A853]/25 rounded-2xl p-5 shadow-xl">
+          <section className="bg-[#161922]/95 border border-[#C8A252]/25 rounded-2xl p-5 shadow-xl">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
               <InlineQrSvg url={joinUrl} />
               <div className="flex-1 min-w-0 text-center sm:text-start space-y-2.5 w-full">
                 <div>
-                  <p className="text-xs font-medium text-[#CBBBA0]">{t('secretTableCode')}</p>
+                  <p className="text-xs font-medium text-[#9CA3B5]">{t('secretTableCode')}</p>
                   <p
                     dir="ltr"
-                    className="font-mono-nums text-3xl font-bold tracking-widest text-[#E7C679]"
+                    className="font-mono-nums text-3xl font-bold tracking-widest text-[#E6C987]"
                   >
                     {state.roomCode}
                   </p>
                 </div>
-                <p dir="ltr" className="text-xs text-[#CBBBA0] break-all">
+                <p dir="ltr" className="text-xs text-[#9CA3B5] break-all">
                   {joinUrl}
                 </p>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="w-full sm:w-auto min-h-[44px] px-4 rounded-xl bg-[#991B1B] border border-[#D4A853]/30 text-[#F7F0DF] text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#B91C1C] transition-colors"
+                  className="w-full sm:w-auto min-h-[44px] px-4 rounded-xl bg-[#8C1D24] border border-[#C8A252]/35 text-[#EDE3D2] text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#A8242C] transition-colors"
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
                   {copied ? t('inviteCopied') : t('copyTableLink')}
@@ -199,11 +199,11 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             </div>
           </section>
 
-          <section className="bg-[#21110B]/95 border border-[#D4A853]/25 rounded-2xl p-5 shadow-xl space-y-4">
+          <section className="bg-[#161922]/95 border border-[#C8A252]/25 rounded-2xl p-5 shadow-xl space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#D4A853]" />
-                <h2 className="font-display font-bold text-base text-[#F7F0DF]">
+                <Users className="w-4 h-4 text-[#C8A252]" />
+                <h2 className="font-display font-bold text-base text-[#EDE3D2]">
                   {t('seatedPlayers')} ({activeCount})
                 </h2>
               </div>
@@ -213,8 +213,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   onClick={() => onUpdateSettings({ hostPlays: !state.settings.hostPlays })}
                   className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
                     state.settings.hostPlays
-                      ? 'bg-[#0B251A] border-[#D4A853]/25 text-[#EFE6D2]'
-                      : 'bg-amber-950/70 border-[#D4A853]/50 text-[#E7C679]'
+                      ? 'bg-[#0E1117] border-[#C8A252]/25 text-[#EDE3D2]'
+                      : 'bg-[#2B1216] border-[#C8A252]/50 text-[#E6C987]'
                   }`}
                 >
                   {state.settings.hostPlays ? t('hostPlaying') : t('hostModerator')}
@@ -222,7 +222,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               )}
             </div>
 
-            <div className="divide-y divide-[#D4A853]/15">
+            <div className="divide-y divide-[#C8A252]/15">
               {state.players.map((p) => (
                 <div key={p.id} className="py-2.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -232,23 +232,23 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       }`}
                       title={p.connected ? 'Connected' : 'Disconnected'}
                     />
-                    <span className="font-medium text-sm truncate text-[#F7F0DF]">{p.name}</span>
+                    <span className="font-medium text-sm truncate text-[#EDE3D2]">{p.name}</span>
                     {p.isHost && (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E7C679] shrink-0">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E6C987] shrink-0">
                         <Crown className="w-3.5 h-3.5" />
                         {t('bossLabel')}
                         {p.isModeratorOnly ? ` ${t('modShort')}` : ''}
                       </span>
                     )}
                     {p.id === state.you.id && (
-                      <span className="text-xs text-[#CBBBA0] shrink-0">{t('youTag')}</span>
+                      <span className="text-xs text-[#9CA3B5] shrink-0">{t('youTag')}</span>
                     )}
                   </div>
                   {isHost && p.id !== state.you.id && (
                     <button
                       type="button"
                       onClick={() => onKickPlayer(p.id)}
-                      className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#CBBBA0] hover:text-red-400 hover:bg-red-950/40 transition-colors"
+                      className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#9CA3B5] hover:text-red-400 hover:bg-red-950/40 transition-colors"
                       aria-label={`Kick ${p.name}`}
                       title={`Kick ${p.name}`}
                     >
@@ -260,16 +260,16 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             </div>
           </section>
 
-          <section className="bg-[#21110B]/95 border border-[#D4A853]/25 rounded-2xl p-5 shadow-xl space-y-3">
-            <h2 className="font-display font-bold text-sm text-[#E7C679]">{t('parlorChat')}</h2>
+          <section className="bg-[#161922]/95 border border-[#C8A252]/25 rounded-2xl p-5 shadow-xl space-y-3">
+            <h2 className="font-display font-bold text-sm text-[#E6C987]">{t('parlorChat')}</h2>
             <div className="h-36 overflow-y-auto space-y-1.5 pe-1 text-xs">
               {state.chatMessages.length === 0 ? (
-                <p className="text-[#CBBBA0]/75 py-6 text-center">{t('parlorQuiet')}</p>
+                <p className="text-[#9CA3B5]/75 py-6 text-center">{t('parlorQuiet')}</p>
               ) : (
                 state.chatMessages.map((m) => (
                   <div key={m.id} className="leading-relaxed">
-                    <span className="font-semibold text-[#E7C679]">{m.senderName}: </span>
-                    <span className="text-[#EFE6D2]">{m.text}</span>
+                    <span className="font-semibold text-[#E6C987]">{m.senderName}: </span>
+                    <span className="text-[#E6DDD0]">{m.text}</span>
                   </div>
                 ))
               )}
@@ -281,11 +281,11 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 onChange={(e) => setChatText(e.target.value)}
                 placeholder={t('whisperPlaceholder')}
                 maxLength={240}
-                className="flex-1 min-h-[44px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] text-sm text-[#F7F0DF] placeholder:text-[#9CB8AA]/60 focus:outline-none focus:border-[#D4A853]"
+                className="flex-1 min-h-[44px] px-3.5 rounded-xl border border-[#C8A252]/20 bg-[#0E1117] text-sm text-[#EDE3D2] placeholder:text-[#787F91] focus:outline-none focus:border-[#C8A252]"
               />
               <button
                 type="submit"
-                className="min-h-[44px] px-4 rounded-xl bg-[#D4A853] text-[#1A0E09] text-xs font-bold hover:bg-[#E2BA6A] whitespace-nowrap"
+                className="min-h-[44px] px-4 rounded-xl bg-[#C8A252] text-[#0E0F14] text-xs font-bold hover:bg-[#D8B465] whitespace-nowrap"
               >
                 {t('send')}
               </button>
@@ -295,17 +295,17 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
         {/* Right Column */}
         <div className="lg:col-span-7 space-y-6">
-          <section className="bg-[#21110B]/95 border border-[#D4A853]/25 rounded-2xl p-5 sm:p-6 shadow-xl space-y-6">
+          <section className="bg-[#161922]/95 border border-[#C8A252]/25 rounded-2xl p-5 sm:p-6 shadow-xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#F7F0DF]">
+                <h2 className="font-display text-2xl font-bold text-[#EDE3D2]">
                   {t('deckSetupTitle')}
                 </h2>
-                <p className="text-xs text-[#CBBBA0] mt-0.5">
+                <p className="text-xs text-[#9CA3B5] mt-0.5">
                   {isHost ? t('deckSetupHostHint') : t('deckSetupWaitHint')}
                 </p>
               </div>
-              <div className="font-mono-nums text-xs font-semibold text-[#E7C679]">
+              <div className="font-mono-nums text-xs font-semibold text-[#E6C987]">
                 <span dir="ltr">
                   {assignedCount} / {activeCount}
                 </span>{' '}
@@ -315,13 +315,13 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
             {isHost && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-[#CBBBA0] me-1">{t('presets')}</span>
+                <span className="text-xs font-medium text-[#9CA3B5] me-1">{t('presets')}</span>
                 {(['classic', 'chaos', 'minimal'] as const).map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     onClick={() => onApplyPreset(preset)}
-                    className="min-h-[40px] px-3.5 rounded-xl border border-[#D4A853]/20 bg-[#0B251A] hover:bg-[#113526] text-xs font-semibold text-[#F7F0DF]"
+                    className="min-h-[40px] px-3.5 rounded-xl border border-[#C8A252]/20 bg-[#0E1117] hover:bg-[#1C212E] text-xs font-semibold text-[#EDE3D2]"
                   >
                     {presetLabel(preset)}
                   </button>
@@ -329,7 +329,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 <button
                   type="button"
                   onClick={onRandomizeRoles}
-                  className="min-h-[40px] px-3.5 rounded-xl bg-[#D4A853] text-[#1A0E09] hover:bg-[#E2BA6A] text-xs font-bold inline-flex items-center gap-1.5 ms-auto"
+                  className="min-h-[40px] px-3.5 rounded-xl bg-[#C8A252] text-[#0E0F14] hover:bg-[#D8B465] text-xs font-bold inline-flex items-center justify-center gap-1.5 ms-auto"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
                   {t('randomize')}
@@ -338,10 +338,10 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             )}
 
             {resolvedErrors.length > 0 && (
-              <div className="p-3.5 rounded-xl bg-red-950/70 border border-red-600/50 text-red-100 text-xs space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#3D1216]/80 border border-[#A8242C]/60 text-[#F8D8DA] text-xs space-y-1">
                 {resolvedErrors.map((err, i) => (
                   <div key={i} className="flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-300" />
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#E88A90]" />
                     <span>{err}</span>
                   </div>
                 ))}
@@ -359,26 +359,26 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                     key={id}
                     className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border transition-colors ${
                       qty > 0
-                        ? 'border-[#D4A853]/45 bg-[#103324]'
-                        : 'border-[#D4A853]/10 bg-[#150A06]/85 opacity-75'
+                        ? 'border-[#C8A252]/45 bg-[#1D222E]'
+                        : 'border-[#C8A252]/10 bg-[#0E1117]/90 opacity-75'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border border-[#D4A853]/30"
+                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border border-[#C8A252]/30"
                         style={{ backgroundColor: role.cardBg, color: role.cardText }}
                       >
                         <RoleGlyph roleId={id} className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#F7F0DF] truncate">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#EDE3D2] truncate">
                           <span className="truncate">{roleCopy.name}</span>
-                          <span dir="ltr" className="font-mono-nums text-[10px] text-[#E7C679] shrink-0">
+                          <span dir="ltr" className="font-mono-nums text-[10px] text-[#E6C987] shrink-0">
                             {poker.rank}
                             {poker.suitSymbol}
                           </span>
                         </div>
-                        <div className="text-[11px] text-[#CBBBA0] truncate">
+                        <div className="text-[11px] text-[#9CA3B5] truncate">
                           {roleCopy.teamLabel}
                         </div>
                       </div>
@@ -391,25 +391,25 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                             type="button"
                             onClick={() => adjustRole(id, -1)}
                             disabled={qty === 0}
-                            className="w-9 h-9 rounded-lg border border-[#D4A853]/20 bg-[#1A0E09] flex items-center justify-center text-[#F7F0DF] hover:bg-[#2A170F] disabled:opacity-30"
+                            className="w-9 h-9 rounded-lg border border-[#C8A252]/20 bg-[#0C0E13] flex items-center justify-center text-[#EDE3D2] hover:bg-[#1E2330] disabled:opacity-30"
                             aria-label={`Decrease ${roleCopy.name}`}
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="w-6 text-center font-mono-nums text-xs font-bold text-[#E7C679]">
+                          <span className="w-6 text-center font-mono-nums text-xs font-bold text-[#E6C987]">
                             {qty}
                           </span>
                           <button
                             type="button"
                             onClick={() => adjustRole(id, 1)}
-                            className="w-9 h-9 rounded-lg border border-[#D4A853]/20 bg-[#1A0E09] flex items-center justify-center text-[#F7F0DF] hover:bg-[#2A170F]"
+                            className="w-9 h-9 rounded-lg border border-[#C8A252]/20 bg-[#0C0E13] flex items-center justify-center text-[#EDE3D2] hover:bg-[#1E2330]"
                             aria-label={`Increase ${roleCopy.name}`}
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
                         </>
                       ) : (
-                        <span className="font-mono-nums text-xs font-bold px-2 text-[#E7C679]">{qty}</span>
+                        <span className="font-mono-nums text-xs font-bold px-2 text-[#E6C987]">{qty}</span>
                       )}
                     </div>
                   </div>
@@ -417,9 +417,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               })}
             </div>
 
-            <div className="pt-4 border-t border-[#D4A853]/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="pt-4 border-t border-[#C8A252]/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-[#E5D7BF]">
+                <label className="block text-xs font-semibold text-[#C8BFA8]">
                   {t('phaseTimers')}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -434,9 +434,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   ].map((item) => (
                     <div
                       key={item.key}
-                      className="bg-[#0B251A] border border-[#D4A853]/20 rounded-xl p-2 text-center"
+                      className="bg-[#0E1117] border border-[#C8A252]/20 rounded-xl p-2 text-center"
                     >
-                      <span className="block text-[11px] text-[#CBBBA0]">{item.label}</span>
+                      <span className="block text-[11px] text-[#9CA3B5]">{item.label}</span>
                       {isHost ? (
                         <input
                           type="number"
@@ -448,10 +448,10 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                           onChange={(e) =>
                             onUpdateSettings({ [item.key]: Number(e.target.value) || 30 })
                           }
-                          className="w-full text-center font-mono-nums text-sm font-bold text-[#E7C679] bg-transparent focus:outline-none mt-0.5"
+                          className="w-full text-center font-mono-nums text-sm font-bold text-[#E6C987] bg-transparent focus:outline-none mt-0.5"
                         />
                       ) : (
-                        <span dir="ltr" className="font-mono-nums text-sm font-bold text-[#E7C679]">
+                        <span dir="ltr" className="font-mono-nums text-sm font-bold text-[#E6C987]">
                           {item.val}s
                         </span>
                       )}
@@ -461,7 +461,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[#E5D7BF]">
+                <label className="block text-xs font-semibold text-[#C8BFA8]">
                   {t('mafiaKillRule')}
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -476,8 +476,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       onClick={() => onUpdateSettings({ mafiaKillRule: opt.id })}
                       className={`min-h-[40px] px-2.5 rounded-xl text-xs font-semibold border transition-colors ${
                         state.settings.mafiaKillRule === opt.id
-                          ? 'bg-[#991B1B] text-[#F7F0DF] border-[#D4A853]/50'
-                          : 'bg-[#0B251A] text-[#EFE6D2] border-[#D4A853]/20'
+                          ? 'bg-[#8C1D24] text-[#EDE3D2] border-[#C8A252]/50'
+                          : 'bg-[#0E1117] text-[#C8BFA8] border-[#C8A252]/20'
                       }`}
                     >
                       {opt.label}
@@ -487,7 +487,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               </div>
 
               <div className="space-y-2 sm:col-span-2">
-                <label className="block text-xs font-semibold text-[#E5D7BF]">
+                <label className="block text-xs font-semibold text-[#C8BFA8]">
                   {t('tieVoteRule')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -503,8 +503,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       onClick={() => onUpdateSettings({ tieRule: opt.id })}
                       className={`min-h-[40px] px-3 rounded-xl text-xs font-semibold border transition-colors ${
                         state.settings.tieRule === opt.id
-                          ? 'bg-[#991B1B] text-[#F7F0DF] border-[#D4A853]/50'
-                          : 'bg-[#0B251A] text-[#EFE6D2] border-[#D4A853]/20'
+                          ? 'bg-[#8C1D24] text-[#EDE3D2] border-[#C8A252]/50'
+                          : 'bg-[#0E1117] text-[#C8BFA8] border-[#C8A252]/20'
                       }`}
                     >
                       {opt.label}
@@ -522,8 +522,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   }
                   className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold border transition-colors ${
                     state.settings.openBallots
-                      ? 'bg-[#D4A853]/18 border-[#D4A853]/55 text-[#E7C679]'
-                      : 'bg-[#0B251A] border-[#D4A853]/20 text-[#EFE6D2]'
+                      ? 'bg-[#C8A252]/18 border-[#C8A252]/55 text-[#E6C987]'
+                      : 'bg-[#0E1117] border-[#C8A252]/20 text-[#C8BFA8]'
                   }`}
                 >
                   {state.settings.openBallots ? t('ballotsOpen') : t('ballotsSecret')}
@@ -536,8 +536,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   }
                   className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold border transition-colors ${
                     state.settings.inPersonMode
-                      ? 'bg-amber-950/65 border-[#D4A853]/45 text-[#E7C679]'
-                      : 'bg-[#0B251A] border-[#D4A853]/20 text-[#EFE6D2]'
+                      ? 'bg-[#2B1216] border-[#C8A252]/45 text-[#E6C987]'
+                      : 'bg-[#0E1117] border-[#C8A252]/20 text-[#C8BFA8]'
                   }`}
                 >
                   {state.settings.inPersonMode ? t('tableModeInPerson') : t('tableModeChat')}
@@ -550,8 +550,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   }
                   className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold border transition-colors ${
                     state.settings.revealOnDeath
-                      ? 'bg-[#103828] border-emerald-400/45 text-emerald-200'
-                      : 'bg-[#0B251A] border-[#D4A853]/20 text-[#CBBBA0]'
+                      ? 'bg-[#1D252C] border-[#C8A252]/45 text-[#EDE3D2]'
+                      : 'bg-[#0E1117] border-[#C8A252]/20 text-[#9CA3B5]'
                   }`}
                 >
                   {state.settings.revealOnDeath ? t('revealOnDeathOn') : t('revealOnDeathOff')}
@@ -564,8 +564,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   }
                   className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold border transition-colors ${
                     state.settings.lastWordsEnabled
-                      ? 'bg-[#103828] border-emerald-400/45 text-emerald-200'
-                      : 'bg-[#0B251A] border-[#D4A853]/20 text-[#CBBBA0]'
+                      ? 'bg-[#1D252C] border-[#C8A252]/45 text-[#EDE3D2]'
+                      : 'bg-[#0E1117] border-[#C8A252]/20 text-[#9CA3B5]'
                   }`}
                 >
                   {state.settings.lastWordsEnabled ? t('lastWordsOn') : t('lastWordsOff')}
@@ -579,7 +579,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   type="button"
                   disabled={!state.canStart}
                   onClick={onStartGame}
-                  className="w-full min-h-[52px] rounded-xl bg-[#991B1B] border border-[#D4A853]/40 text-[#F7F0DF] font-display font-bold text-lg tracking-wide inline-flex items-center justify-center gap-2 hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-lg"
+                  className="w-full min-h-[52px] rounded-xl bg-[#8C1D24] border border-[#C8A252]/40 text-[#EDE3D2] font-display font-bold text-lg tracking-wide inline-flex items-center justify-center gap-2 hover:bg-[#A8242C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-lg"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   {t('dealCards')}

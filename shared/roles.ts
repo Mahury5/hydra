@@ -29,10 +29,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'No special ability—rely on sharp deduction and your vote.',
     detailedRules:
       'Plain civilian of the town. You have no night action, so pay close attention to voting patterns and alibis during Day discussion.',
-    cardBg: '#1E4D6B',
-    cardText: '#F8FAFC',
-    cardMuted: '#CBD5E1',
-    cardGlow: 'rgba(56, 189, 248, 0.55)',
+    cardBg: '#191E26',
+    cardText: '#EDE3D2',
+    cardMuted: '#B8B0A2',
+    cardGlow: 'rgba(200, 162, 82, 0.45)',
     hasNightAction: false,
   },
   doctor: {
@@ -45,10 +45,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Save one player each night from lethal attacks.',
     detailedRules:
       'Choose one living player (including yourself) each night. If they are attacked by the Mafia, Vigilante, or Serial Killer, they survive.',
-    cardBg: '#0F5C5E',
-    cardText: '#F8FAFC',
-    cardMuted: '#CCFBF1',
-    cardGlow: 'rgba(45, 212, 191, 0.55)',
+    cardBg: '#162226',
+    cardText: '#EDE3D2',
+    cardMuted: '#B5C5C4',
+    cardGlow: 'rgba(94, 184, 168, 0.45)',
     hasNightAction: true,
   },
   detective: {
@@ -61,10 +61,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Inspect one player each night to learn if they are Mafia.',
     detailedRules:
       'Investigate a player at night. Mafia roles register as Guilty—except the Godfather, who appears Innocent, and anyone framed by a Framer appears Guilty.',
-    cardBg: '#1B3B6F',
-    cardText: '#F8FAFC',
-    cardMuted: '#DBEAFE',
-    cardGlow: 'rgba(96, 165, 250, 0.55)',
+    cardBg: '#171E2C',
+    cardText: '#EDE3D2',
+    cardMuted: '#B5BFCE',
+    cardGlow: 'rgba(200, 162, 82, 0.5)',
     hasNightAction: true,
   },
   bodyguard: {
@@ -77,10 +77,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Guard one player at night and take any lethal hit for them.',
     detailedRules:
       'Protect another player tonight. If your target is attacked, you intercept the strike and die in their place unless healed by a Doctor.',
-    cardBg: '#174E78',
-    cardText: '#F8FAFC',
-    cardMuted: '#E0F2FE',
-    cardGlow: 'rgba(56, 189, 248, 0.55)',
+    cardBg: '#1B2129',
+    cardText: '#EDE3D2',
+    cardMuted: '#B7BFC9',
+    cardGlow: 'rgba(148, 163, 184, 0.45)',
     hasNightAction: true,
   },
   vigilante: {
@@ -93,10 +93,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Take one secret night shot once per game.',
     detailedRules:
       'Armed with a single bullet for the entire match. You may choose to skip nights and fire only when you are sure of a target.',
-    cardBg: '#104F55',
-    cardText: '#F8FAFC',
-    cardMuted: '#CFFAFE',
-    cardGlow: 'rgba(34, 211, 238, 0.55)',
+    cardBg: '#161F24',
+    cardText: '#EDE3D2',
+    cardMuted: '#B3C0C4',
+    cardGlow: 'rgba(200, 162, 82, 0.48)',
     hasNightAction: true,
   },
   escort: {
@@ -109,10 +109,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Block one player from using their night ability tonight.',
     detailedRules:
       'Distract one target at night. Blocked players cannot complete their night action and receive no investigation or action result.',
-    cardBg: '#284B70',
-    cardText: '#F8FAFC',
-    cardMuted: '#DBEAFE',
-    cardGlow: 'rgba(125, 211, 252, 0.55)',
+    cardBg: '#1E1E28',
+    cardText: '#EDE3D2',
+    cardMuted: '#C0BAC4',
+    cardGlow: 'rgba(200, 162, 82, 0.45)',
     hasNightAction: true,
   },
   mayor: {
@@ -125,10 +125,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Reveal yourself publicly once; your Day votes count double.',
     detailedRules:
       'At any point during Day discussion or voting, reveal your Mayor badge to the room. Once revealed, every Day vote you cast counts as 2.',
-    cardBg: '#0E4D7B',
-    cardText: '#F8FAFC',
-    cardMuted: '#E0F2FE',
-    cardGlow: 'rgba(59, 130, 246, 0.55)',
+    cardBg: '#1A202D',
+    cardText: '#EDE3D2',
+    cardMuted: '#C9C0AD',
+    cardGlow: 'rgba(217, 155, 56, 0.55)',
     hasNightAction: false,
   },
   hunter: {
@@ -141,10 +141,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'When eliminated, immediately take one player down with you.',
     detailedRules:
       'Whether voted out during the Day or killed at Night, your parting shot lets you eliminate one living player before play continues.',
-    cardBg: '#14534B',
-    cardText: '#F8FAFC',
-    cardMuted: '#D1FAE5',
-    cardGlow: 'rgba(52, 211, 153, 0.55)',
+    cardBg: '#18221E',
+    cardText: '#EDE3D2',
+    cardMuted: '#B7C4BC',
+    cardGlow: 'rgba(134, 190, 154, 0.45)',
     hasNightAction: false,
   },
   mafia: {
@@ -157,10 +157,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Coordinate with your team at night to eliminate a target.',
     detailedRules:
       'Knows all fellow Mafia members and shares the private Mafia night chat. Votes on the nightly Mafia kill.',
-    cardBg: '#7F1D1D',
-    cardText: '#FEF2F2',
-    cardMuted: '#FECACA',
-    cardGlow: 'rgba(248, 113, 113, 0.55)',
+    cardBg: '#461016',
+    cardText: '#F5EBE0',
+    cardMuted: '#D9B6B2',
+    cardGlow: 'rgba(168, 36, 44, 0.6)',
     hasNightAction: false,
   },
   godfather: {
@@ -173,10 +173,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Appears innocent to the Detective and leads the Mafia.',
     detailedRules:
       'Leader of the syndicate. Detectives inspect you as Innocent. Depending on host settings, your kill vote can override your crew.',
-    cardBg: '#5C111E',
-    cardText: '#FEF2F2',
-    cardMuted: '#FECDD3',
-    cardGlow: 'rgba(244, 63, 94, 0.55)',
+    cardBg: '#360B10',
+    cardText: '#F5EBE0',
+    cardMuted: '#DEC4B2',
+    cardGlow: 'rgba(200, 162, 82, 0.55)',
     hasNightAction: false,
   },
   consigliere: {
@@ -189,10 +189,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Investigate one player each night to learn their exact role.',
     detailedRules:
       'Mafia strategist. Alongside participating in the Mafia kill vote, inspect one non-Mafia player each night to uncover their exact role.',
-    cardBg: '#701A2E',
-    cardText: '#FEF2F2',
-    cardMuted: '#FFE4E6',
-    cardGlow: 'rgba(251, 113, 133, 0.55)',
+    cardBg: '#4D121D',
+    cardText: '#F5EBE0',
+    cardMuted: '#DFB9BE',
+    cardGlow: 'rgba(168, 36, 44, 0.55)',
     hasNightAction: true,
   },
   framer: {
@@ -205,10 +205,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Frame one player tonight so the Detective sees them as Guilty.',
     detailedRules:
       'Plant false evidence on a target each night. If the Detective inspects that player tonight, they receive a Guilty Mafia result.',
-    cardBg: '#8C2318',
-    cardText: '#FEF2F2',
-    cardMuted: '#FED7AA',
-    cardGlow: 'rgba(239, 68, 68, 0.55)',
+    cardBg: '#561814',
+    cardText: '#F5EBE0',
+    cardMuted: '#E0C0B0',
+    cardGlow: 'rgba(180, 48, 36, 0.55)',
     hasNightAction: true,
   },
   jester: {
@@ -221,10 +221,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Trick the town into voting you out to claim solo victory.',
     detailedRules:
       'You win if the room eliminates you during a Day vote. Once you secure your win, the remaining factions continue fighting.',
-    cardBg: '#92400E',
-    cardText: '#FFFBEB',
-    cardMuted: '#FDE68A',
-    cardGlow: 'rgba(245, 158, 11, 0.6)',
+    cardBg: '#472B12',
+    cardText: '#F6ECD9',
+    cardMuted: '#D6BE96',
+    cardGlow: 'rgba(217, 155, 56, 0.6)',
     hasNightAction: false,
   },
   serial_killer: {
@@ -237,10 +237,10 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     oneLineAbility: 'Kill one player every night independently of all factions.',
     detailedRules:
       'Solo killer working against both Town and Mafia. You strike every night and only win when no one else remains.',
-    cardBg: '#4C1D95',
-    cardText: '#F5F3FF',
-    cardMuted: '#DDD6FE',
-    cardGlow: 'rgba(167, 139, 250, 0.6)',
+    cardBg: '#2A1019',
+    cardText: '#F4E8EA',
+    cardMuted: '#CEB2B8',
+    cardGlow: 'rgba(168, 36, 44, 0.6)',
     hasNightAction: true,
   },
 };
