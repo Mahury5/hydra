@@ -304,6 +304,60 @@
   animation: starDrift 9s ease-in-out infinite;
 }
 
+/* Phase Interstitial Banner */
+@keyframes bannerSlideFade {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+}
+
+.animate-phase-banner {
+  animation: bannerSlideFade 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Vote Chip Pop-In */
+@keyframes voteChipPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-vote-chip {
+  animation: voteChipPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Final-5s Urgent Timer Pulse */
+@keyframes timerUrgentPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+.animate-timer-urgent {
+  animation: timerUrgentPulse 0.9s ease-in-out infinite;
+}
+
 /* Reduced Motion Mode */
 .reduced-motion .card-inner-3d {
   transition: opacity 0.25s ease !important;
@@ -331,7 +385,8 @@
 }
 
 .reduced-motion .animate-card-idle,
-.reduced-motion .animate-star-drift {
+.reduced-motion .animate-star-drift,
+.reduced-motion .animate-timer-urgent {
   animation: none !important;
 }
 
@@ -346,8 +401,10 @@
 .reduced-motion .animate-lens-sweep,
 .reduced-motion .animate-arrow-shot,
 .reduced-motion .animate-hand-stop,
-.reduced-motion .animate-gavel-strike {
-  animation: simpleFadePulse 0.35s ease both !important;
+.reduced-motion .animate-gavel-strike,
+.reduced-motion .animate-vote-chip,
+.reduced-motion .animate-phase-banner {
+  animation: simpleFadePulse 0.3s ease both !important;
 }
 
 .reduced-motion .animate-card-death {
@@ -366,7 +423,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-card-idle,
-  .animate-star-drift {
+  .animate-star-drift,
+  .animate-timer-urgent {
     animation: none !important;
   }
 }

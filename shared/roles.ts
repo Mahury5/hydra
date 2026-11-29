@@ -457,5 +457,7 @@ export function createDefaultSettings(): GameSettings {
     tieRule: 'REVOTE_THEN_NONE',
     revealOnDeath: true,
     lastWordsEnabled: true,
+    openBallots: true,
+    inPersonMode: false,
   };
 }

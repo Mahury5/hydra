@@ -472,7 +472,35 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 </div>
               </div>
 
-              <div className="sm:col-span-2 flex flex-wrap gap-3 pt-1">
+              <div className="sm:col-span-2 flex flex-wrap gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() =>
+                    onUpdateSettings({ openBallots: !state.settings.openBallots })
+                  }
+                  className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold border transition-colors ${
+                    state.settings.openBallots
+                      ? 'bg-[#D4A853]/15 border-[#D4A853]/50 text-[#E7C679]'
+                      : 'bg-[#0D1017] border-white/10 text-stone-300'
+                  }`}
+                >
+                  Ballots: {state.settings.openBallots ? 'Open (Show Stacks)' : 'Secret'}
+                </button>
+                <button
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() =>
+                    onUpdateSettings({ inPersonMode: !state.settings.inPersonMode })
+                  }
+                  className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold border transition-colors ${
+                    state.settings.inPersonMode
+                      ? 'bg-amber-950/60 border-amber-500/40 text-amber-200'
+                      : 'bg-[#0D1017] border-white/10 text-stone-300'
+                  }`}
+                >
+                  Table Mode: {state.settings.inPersonMode ? 'In-Person (No Chat)' : 'Built-In Chat'}
+                </button>
                 <button
                   type="button"
                   disabled={!isHost}

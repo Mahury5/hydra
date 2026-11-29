@@ -30,7 +30,7 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
 
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      {/* Noir Parlor Base (Home, Lobby, Gallery, GameOver) */}
+      {/* Noir Parlor Base */}
       <div
         className={`absolute inset-0 bg-[#0B0D12] ${transitionClass} ${
           mode === 'noir' ? 'opacity-100' : 'opacity-0'
@@ -40,7 +40,7 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 80% 15%, rgba(153, 27, 27, 0.22), transparent 48%), radial-gradient(circle at 18% 85%, rgba(180, 130, 50, 0.12), transparent 52%)',
+              'radial-gradient(circle at 80% 15%, rgba(153, 27, 27, 0.24), transparent 48%), radial-gradient(circle at 18% 85%, rgba(180, 130, 50, 0.14), transparent 52%)',
           }}
         />
       </div>
@@ -89,7 +89,7 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 20% 80%, rgba(127, 29, 29, 0.16), transparent 52%)',
+              'radial-gradient(circle at 20% 80%, rgba(127, 29, 29, 0.18), transparent 52%)',
           }}
         />
         <div className="absolute top-6 right-8 sm:top-8 sm:right-14 opacity-90">
@@ -117,6 +117,14 @@ export const AtmosphereSky: React.FC<AtmosphereSkyProps> = ({
           />
         ))}
       </div>
+
+      {/* Tactile Felt / Linen Micro-Grain Overlay */}
+      <svg className="absolute inset-0 w-full h-full opacity-[0.045]" aria-hidden="true">
+        <filter id="table-felt-grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#table-felt-grain)" />
+      </svg>
     </div>
   );
 };

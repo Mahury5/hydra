@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { ROLES } from '../../shared/roles.ts';
 import type { AbilityEffectType, CardState, RoleId, Team } from '../../shared/types.ts';
 
@@ -11,6 +11,7 @@ interface RoleCardProps {
   onFlip?: () => void;
   size?: 'sm' | 'md' | 'lg';
   replayKey?: number;
+  spotlight?: boolean;
 }
 
 function TeamBadgeGlyph({ team }: { team: Team }) {
@@ -56,14 +57,12 @@ export function RoleGlyph({
 
   switch (roleId) {
     case 'vanilla':
-      // Single plain circle
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <circle cx="40" cy="40" r="22" {...strokeProps} />
         </svg>
       );
     case 'doctor':
-      // Plus sign inside a ring
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <circle cx="40" cy="40" r="24" {...strokeProps} />
@@ -72,7 +71,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'detective':
-      // Magnifying lens
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <circle cx="35" cy="35" r="17" {...strokeProps} />
@@ -81,7 +79,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'bodyguard':
-      // Shield
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <path d="M40 14 L60 22 V39 C60 52 51 61 40 66 C29 61 20 52 20 39 V22 Z" {...strokeProps} />
@@ -89,7 +86,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'vigilante':
-      // Crosshair
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <circle cx="40" cy="40" r="20" {...strokeProps} />
@@ -100,7 +96,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'escort':
-      // Hand / stop palm shape
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <polygon points="28,15 52,15 65,28 65,52 52,65 28,65 15,52 15,28" {...strokeProps} />
@@ -108,7 +103,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'mayor':
-      // Star over a small podium
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <polygon points="40,14 44,25 56,25 46,32 50,43 40,36 30,43 34,32 24,25 36,25" {...strokeProps} />
@@ -117,7 +111,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'hunter':
-      // Bow and arrow
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <path d="M26 16 C44 26 44 54 26 64" {...strokeProps} />
@@ -127,7 +120,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'mafia':
-      // Dagger
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <polygon points="56,16 64,24 38,50 30,42" {...strokeProps} />
@@ -136,7 +128,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'godfather':
-      // Crown over a dagger
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <polyline points="20,33 25,18 40,27 55,18 60,33" {...strokeProps} />
@@ -146,7 +137,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'consigliere':
-      // Open book / eye
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <path d="M14 40 C24 23 56 23 66 40 C56 57 24 57 14 40 Z" {...strokeProps} />
@@ -155,7 +145,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'framer':
-      // Pointing finger / target inside a frame
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <rect x="18" y="18" width="44" height="44" rx="4" {...strokeProps} />
@@ -164,7 +153,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'jester':
-      // Three-point jester hat
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <path d="M18 55 L16 28 L31 40 L40 18 L49 40 L64 28 L62 55 Z" {...strokeProps} />
@@ -173,7 +161,6 @@ export function RoleGlyph({
         </svg>
       );
     case 'serial_killer':
-      // Jagged slash mark
       return (
         <svg viewBox="0 0 80 80" className={`${className} ${animClass}`} aria-hidden="true">
           <polyline points="20,62 34,42 29,38 48,18" {...strokeProps} />
@@ -256,10 +243,12 @@ export const RoleCard: React.FC<RoleCardProps> = ({
   onFlip,
   size = 'lg',
   replayKey = 0,
+  spotlight = false,
 }) => {
   const role = ROLES[roleId];
   const isFaceUp = state !== 'hidden';
   const isDead = state === 'dead';
+  const grainId = useId();
 
   const sizeClasses =
     size === 'sm'
@@ -277,17 +266,27 @@ export const RoleCard: React.FC<RoleCardProps> = ({
   const descSizes =
     size === 'sm' ? 'text-[10px] leading-snug' : size === 'md' ? 'text-xs leading-snug' : 'text-xs sm:text-sm leading-relaxed';
 
-  const paddingSizes = size === 'sm' ? 'p-3' : size === 'md' ? 'p-4' : 'p-5';
+  const paddingSizes = size === 'sm' ? 'p-3.5' : size === 'md' ? 'p-4.5' : 'p-5.5';
+  const frameInset = size === 'sm' ? 'inset-1.5 rounded-[9px]' : 'inset-2 rounded-[11px]';
 
   const WrapperTag = interactive ? 'button' : 'div';
 
   return (
     <div
-      className={`card-perspective aspect-[2/3] ${sizeClasses} ${
+      className={`relative card-perspective aspect-[2/3] ${sizeClasses} ${
         isFaceUp && !isDead && !reducedMotion ? 'animate-card-idle' : ''
       } ${reducedMotion ? 'reduced-motion' : ''}`}
       style={{ '--card-glow': role.cardGlow } as React.CSSProperties}
     >
+      {/* Soft warm spotlight behind active card */}
+      {spotlight && isFaceUp && !isDead && (
+        <div
+          className="pointer-events-none absolute -inset-6 -z-10 rounded-full blur-2xl opacity-35"
+          style={{ backgroundColor: role.cardGlow }}
+          aria-hidden="true"
+        />
+      )}
+
       <WrapperTag
         type={interactive ? 'button' : undefined}
         onClick={interactive ? onFlip : undefined}
@@ -306,17 +305,29 @@ export const RoleCard: React.FC<RoleCardProps> = ({
           key={replayKey}
           className={`card-inner-3d ${isFaceUp ? 'is-flipped' : ''}`}
         >
-          {/* Card Back: Solid dark with centered question-mark glyph */}
+          {/* Card Back: Solid dark with inner hairline frame, subtle grain, and centered ? */}
           <div
-            className={`card-face card-face-back rounded-[inherit] bg-[#141923] border border-white/10 shadow-xl flex flex-col items-center justify-center ${paddingSizes}`}
+            className={`card-face card-face-back rounded-[inherit] bg-[#141822] border border-amber-200/15 shadow-2xl flex flex-col items-center justify-center overflow-hidden ${paddingSizes}`}
           >
+            {/* Cardstock micro-grain */}
+            <svg className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.045]" aria-hidden="true">
+              <filter id={`${grainId}-back`}>
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+              </filter>
+              <rect width="100%" height="100%" filter={`url(#${grainId}-back)`} />
+            </svg>
+            {/* Inner hairline frame */}
+            <div
+              className={`pointer-events-none absolute ${frameInset} border border-amber-200/15`}
+              aria-hidden="true"
+            />
             <svg
               viewBox="0 0 80 80"
-              className={`${iconSizes} text-slate-300`}
+              className={`${iconSizes} text-amber-100/80 relative z-10`}
               fill="none"
               aria-hidden="true"
             >
-              <circle cx="40" cy="40" r="28" stroke="currentColor" strokeWidth="2.5" opacity="0.3" />
+              <circle cx="40" cy="40" r="28" stroke="currentColor" strokeWidth="2.5" opacity="0.28" />
               <path
                 d="M31 31 C31 24 49 24 49 32 C49 38 40 39 40 46"
                 stroke="currentColor"
@@ -326,27 +337,40 @@ export const RoleCard: React.FC<RoleCardProps> = ({
               <circle cx="40" cy="55" r="2.2" fill="currentColor" />
             </svg>
             {interactive && size !== 'sm' && (
-              <span className="mt-4 text-xs font-medium tracking-wide text-slate-400">
+              <span className="mt-4 text-xs font-medium tracking-wide text-stone-400 relative z-10">
                 Tap to reveal
               </span>
             )}
           </div>
 
-          {/* Card Front: Strictly 4 elements (Icon, Role Name, Team Tag, 1-line ability) */}
+          {/* Card Front: 4 elements + cardstock grain + inner hairline frame */}
           <div
-            className={`card-face card-face-front rounded-[inherit] border border-white/15 shadow-xl flex flex-col justify-between overflow-hidden ${paddingSizes} ${
+            className={`card-face card-face-front rounded-[inherit] border border-white/15 shadow-2xl flex flex-col justify-between overflow-hidden ${paddingSizes} ${
               isFaceUp && !isDead ? 'animate-reveal-glow' : ''
             }`}
             style={{ backgroundColor: role.cardBg, color: role.cardText }}
           >
-            {/* Element 1: Small Team Tag (Icon + Label for colorblind accessibility) */}
-            <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide" style={{ color: role.cardMuted }}>
+            {/* Cardstock micro-grain */}
+            <svg className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.05]" aria-hidden="true">
+              <filter id={`${grainId}-front`}>
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+              </filter>
+              <rect width="100%" height="100%" filter={`url(#${grainId}-front)`} />
+            </svg>
+            {/* Inner hairline frame */}
+            <div
+              className={`pointer-events-none absolute ${frameInset} border border-white/20`}
+              aria-hidden="true"
+            />
+
+            {/* Element 1: Small Team Tag */}
+            <div className="relative z-10 flex items-center gap-1.5 text-xs font-semibold tracking-wide" style={{ color: role.cardMuted }}>
               <TeamBadgeGlyph team={role.team} />
               <span>{role.teamLabel}</span>
             </div>
 
             {/* Element 2: Large Geometric SVG Icon */}
-            <div className="flex items-center justify-center my-auto py-2">
+            <div className="relative z-10 flex items-center justify-center my-auto py-2">
               <RoleGlyph
                 roleId={roleId}
                 className={iconSizes}
@@ -355,7 +379,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             </div>
 
             {/* Elements 3 & 4: Role Name + One-line Ability Description */}
-            <div className="space-y-1.5">
+            <div className="relative z-10 space-y-1">
               <h3 className={`font-display font-bold tracking-tight ${titleSizes}`}>
                 {role.name}
               </h3>
@@ -368,7 +392,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             {isDead && (
               <svg
                 viewBox="0 0 200 300"
-                className="pointer-events-none absolute inset-0 w-full h-full animate-crack-lines"
+                className="pointer-events-none absolute inset-0 w-full h-full animate-crack-lines z-20"
                 fill="none"
                 aria-hidden="true"
               >

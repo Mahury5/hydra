@@ -397,6 +397,12 @@ export class GameEngine {
     if (typeof patch.lastWordsEnabled === 'boolean') {
       room.settings.lastWordsEnabled = patch.lastWordsEnabled;
     }
+    if (typeof patch.openBallots === 'boolean') {
+      room.settings.openBallots = patch.openBallots;
+    }
+    if (typeof patch.inPersonMode === 'boolean') {
+      room.settings.inPersonMode = patch.inPersonMode;
+    }
 
     this.broadcastRoomState(room);
   }
@@ -778,6 +784,9 @@ export class GameEngine {
   private getAllowedChannels(room: RoomState, player: ServerPlayer): ChatChannel[] {
     if (room.phase === 'LOBBY' || room.phase === 'GAME_OVER') {
       return ['day'];
+    }
+    if (room.settings.inPersonMode) {
+      return [];
     }
     if (player.isModeratorOnly || !player.alive) {
       if (room.phase === 'LAST_WORDS' && room.lastWordsSpeakerId === player.id) {
@@ -1605,6 +1614,26 @@ export class GameEngine {
     ];
 
     const isNightAtmosphere = room.phase === 'NIGHT';
+    const livingPlayers = this.getLivingPlayers(room);
+
+    let readiness: { ready: number; total: number } | null = null;
+    if (room.phase === 'ROLE_REVEAL') {
+      readiness = {
+        ready: activePlayers.filter((p) => p.readyForNight).length,
+        total: activePlayers.length,
+      };
+    } else if (room.phase === 'DAY_VOTING' || room.phase === 'REVOTE') {
+      readiness = {
+        ready: livingPlayers.filter((p) => p.voteTargetId !== null).length,
+        total: livingPlayers.length,
+      };
+    }
+
+    const visibleVotes =
+      (room.phase === 'DAY_VOTING' || room.phase === 'REVOTE') &&
+      (room.settings.openBallots || viewer.isModeratorOnly)
+        ? this.computeVotes(room)
+        : [];
 
     return {
       roomCode: room.roomCode,
@@ -1634,11 +1663,12 @@ export class GameEngine {
       },
       players,
       mafiaTeamIds,
-      votes: room.phase === 'DAY_VOTING' || room.phase === 'REVOTE' ? this.computeVotes(room) : [],
+      votes: visibleVotes,
       mafiaKillVotes,
       revoteCandidates: room.revoteCandidates,
       lastWordsSpeakerId: room.lastWordsSpeakerId,
       hunterPendingPlayerId: room.pendingHunterQueue[0] || null,
+      readiness,
       publicAnnouncements: room.publicAnnouncements,
       pendingEffects,
       chatMessages,

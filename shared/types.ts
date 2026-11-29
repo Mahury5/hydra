@@ -66,6 +66,8 @@ export interface GameSettings {
   tieRule: TieVoteRule;
   revealOnDeath: boolean;
   lastWordsEnabled: boolean;
+  openBallots: boolean;
+  inPersonMode: boolean;
 }
 
 export interface PublicPlayerView {
@@ -160,6 +162,7 @@ export interface ClientGameState {
   revoteCandidates: string[];
   lastWordsSpeakerId: string | null;
   hunterPendingPlayerId: string | null;
+  readiness: { ready: number; total: number } | null;
   publicAnnouncements: string[];
   pendingEffects: VisualEffectEvent[];
   chatMessages: ChatMessage[];

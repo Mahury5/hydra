@@ -104,6 +104,7 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
               reducedMotion={reducedMotion}
               activeEffect={activeEffect}
               interactive
+              spotlight={cardState !== 'hidden'}
               onFlip={() => {
                 soundEngine.playFlip();
                 setCardState((s) => (s === 'hidden' ? 'revealed' : 'hidden'));
