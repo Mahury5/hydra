@@ -234,6 +234,9 @@ export default function App() {
     setMuted((prev) => {
       const next = !prev;
       soundEngine.setMuted(next);
+      if (!next) {
+        soundEngine.unlock();
+      }
       return next;
     });
   };
@@ -251,6 +254,22 @@ export default function App() {
       : 'day'
     : 'noir';
   const modalUsesDark = skyMode !== 'day';
+
+  useEffect(() => {
+    soundEngine.setAmbience(skyMode);
+  }, [skyMode]);
+
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      soundEngine.unlock();
+    };
+    window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+    window.addEventListener('keydown', handleFirstGesture, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+  }, []);
 
   return (
     <div className={reducedMotion ? 'reduced-motion' : ''}>

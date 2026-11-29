@@ -200,6 +200,8 @@ export const GameView: React.FC<GameViewProps> = ({
         if (fx.type === 'shield') soundEngine.playShield();
         if (fx.type === 'gavel') soundEngine.playGavel();
         if (fx.type === 'arrow') soundEngine.playArrow();
+        if (fx.type === 'lens') soundEngine.playLens();
+        if (fx.type === 'stop') soundEngine.playStop();
       }
     }
   }, [state.pendingEffects]);
@@ -364,14 +366,17 @@ export const GameView: React.FC<GameViewProps> = ({
 
   const handleSeatTap = (p: PublicPlayerView) => {
     if (!isSeatTargetable(p)) return;
-    soundEngine.playTap();
     if (seatActionMode === 'vote') {
+      soundEngine.playChipPlace();
       onSubmitVote(state.you.voteTargetId === p.id ? null : p.id);
     } else if (seatActionMode === 'hunter') {
+      soundEngine.playArrow();
       onSubmitHunterShot(p.id);
     } else if (seatActionMode === 'night_kill') {
+      soundEngine.playTap();
       onSubmitMafiaKillVote(state.you.mafiaKillTargetId === p.id ? null : p.id);
     } else if (seatActionMode === 'night_ability') {
+      soundEngine.playTap();
       onSubmitNightAction(state.you.nightTargetId === p.id ? null : p.id);
     }
   };
@@ -780,7 +785,10 @@ export const GameView: React.FC<GameViewProps> = ({
         (state.phase === 'DAY_DISCUSSION' || isVotingPhase) && (
           <button
             type="button"
-            onClick={onMayorReveal}
+            onClick={() => {
+              soundEngine.playMayorReveal();
+              onMayorReveal();
+            }}
             className="w-full min-h-[44px] px-4 rounded-xl bg-[#8C1D24] border border-[#C8A252]/45 text-[#EDE3D2] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 hover:bg-[#A8242C] shadow-md"
           >
             <Megaphone className="w-4 h-4 shrink-0" />
@@ -870,7 +878,7 @@ export const GameView: React.FC<GameViewProps> = ({
             <button
               type="button"
               onClick={() => {
-                soundEngine.playTap();
+                soundEngine.playChipPlace();
                 onSubmitVote('SKIP');
               }}
               className={`w-full min-h-[40px] rounded-xl border text-xs font-semibold transition-colors ${

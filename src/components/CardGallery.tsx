@@ -51,6 +51,8 @@ export const CardGallery: React.FC<CardGalleryProps> = ({
       if (fx === 'shield') soundEngine.playShield();
       if (fx === 'arrow') soundEngine.playArrow();
       if (fx === 'gavel') soundEngine.playGavel();
+      if (fx === 'lens') soundEngine.playLens();
+      if (fx === 'stop') soundEngine.playStop();
     });
     setTimeout(() => setActiveEffect(null), 1300);
   };
