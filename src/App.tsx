@@ -322,6 +322,12 @@ export default function App() {
             onOpenCheatSheet={() => setCheatSheetOpen(true)}
             onTogglePause={() => sendAction({ type: 'toggle_pause' })}
             onSkipPhase={() => sendAction({ type: 'skip_phase' })}
+            onToggleRevealOnDeath={() =>
+              sendAction({
+                type: 'update_settings',
+                settings: { revealOnDeath: !gameState.settings.revealOnDeath },
+              })
+            }
             onKickPlayer={(targetPlayerId) =>
               sendAction({ type: 'kick_player', targetPlayerId })
             }

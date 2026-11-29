@@ -380,7 +380,15 @@ export class GameEngine {
     const ctx = this.getActorContext(ws);
     if (!ctx) return;
     const { room, player } = ctx;
-    if (!player.isHost || room.phase !== 'LOBBY') return;
+    if (!player.isHost || room.phase === 'GAME_OVER') return;
+
+    if (room.phase !== 'LOBBY') {
+      if (typeof patch.revealOnDeath === 'boolean') {
+        room.settings.revealOnDeath = patch.revealOnDeath;
+        this.broadcastRoomState(room);
+      }
+      return;
+    }
 
     const prevActiveCount = this.getActivePlayers(room).length;
     if (typeof patch.hostPlays === 'boolean') {
@@ -399,6 +407,9 @@ export class GameEngine {
       }
     }
 
+    if (typeof patch.roleRevealSec === 'number') {
+      room.settings.roleRevealSec = Math.max(10, Math.min(180, Math.round(patch.roleRevealSec)));
+    }
     if (typeof patch.nightSec === 'number') {
       room.settings.nightSec = Math.max(15, Math.min(180, Math.round(patch.nightSec)));
     }
@@ -564,7 +575,7 @@ export class GameEngine {
     room.pendingHunterQueue = [];
     room.hunterReturnTarget = null;
     room.phase = 'ROLE_REVEAL';
-    this.setPhaseTimer(room, 18);
+    this.setPhaseTimer(room, room.settings.roleRevealSec);
 
     const startTl = createMsg('timeline_match_started', 'Match started and secret roles were dealt.');
     this.addTimeline(room, 'system', startTl.text, { summaryMsg: startTl });

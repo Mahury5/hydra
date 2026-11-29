@@ -67,6 +67,7 @@ export interface RoleDefinition {
 export interface GameSettings {
   hostPlays: boolean;
   roleCounts: Record<RoleId, number>;
+  roleRevealSec: number;
   nightSec: number;
   discussionSec: number;
   votingSec: number;

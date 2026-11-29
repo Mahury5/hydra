@@ -49,6 +49,7 @@ interface GameViewProps {
   onOpenCheatSheet: () => void;
   onTogglePause: () => void;
   onSkipPhase: () => void;
+  onToggleRevealOnDeath: () => void;
   onKickPlayer: (targetId: string) => void;
   onMarkRevealReady: () => void;
   onSubmitNightAction: (targetId: TargetChoice) => void;
@@ -75,6 +76,7 @@ export const GameView: React.FC<GameViewProps> = ({
   onOpenCheatSheet,
   onTogglePause,
   onSkipPhase,
+  onToggleRevealOnDeath,
   onKickPlayer,
   onMarkRevealReady,
   onSubmitNightAction,
@@ -1476,6 +1478,47 @@ export const GameView: React.FC<GameViewProps> = ({
                       </div>
                     ))}
                   </div>
+                )}
+
+                {state.you.isHost && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={state.settings.revealOnDeath}
+                    onClick={onToggleRevealOnDeath}
+                    className={`w-full min-h-[50px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-start transition-colors ${
+                      state.settings.revealOnDeath
+                        ? 'bg-[#191F29] border-[#C8A252]/40 text-[#EDE3D2]'
+                        : 'bg-[#2A1317]/90 border-[#A8242C]/60 text-[#EDE3D2]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#E6C987]">
+                        {t('revealKilledTitle')}
+                      </div>
+                      <div className="text-[11px] text-[#C8BFA8] mt-0.5">
+                        {state.settings.revealOnDeath
+                          ? t('revealKilledOnDesc')
+                          : t('revealKilledOffDesc')}
+                      </div>
+                    </div>
+                    <span
+                      dir="ltr"
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
+                        state.settings.revealOnDeath
+                          ? 'bg-[#C8A252] border-[#E6C987]'
+                          : 'bg-[#0E1117] border-[#A8242C]/70'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 rounded-full transition-transform ${
+                          state.settings.revealOnDeath
+                            ? 'translate-x-5.5 bg-[#0E0F14]'
+                            : 'translate-x-1 bg-[#EDE3D2]'
+                        }`}
+                      />
+                    </span>
+                  </button>
                 )}
 
                 <button

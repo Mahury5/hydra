@@ -418,35 +418,56 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             </div>
 
             <div className="pt-4 border-t border-[#C8A252]/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 sm:col-span-2">
                 <label className="block text-xs font-semibold text-[#C8BFA8]">
                   {t('phaseTimers')}
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
-                    { label: t('nightLabel'), key: 'nightSec' as const, val: state.settings.nightSec },
+                    {
+                      label: t('dealRevealLabel'),
+                      key: 'roleRevealSec' as const,
+                      val: state.settings.roleRevealSec ?? 25,
+                      min: 10,
+                      max: 180,
+                    },
+                    {
+                      label: t('nightLabel'),
+                      key: 'nightSec' as const,
+                      val: state.settings.nightSec,
+                      min: 15,
+                      max: 180,
+                    },
                     {
                       label: t('discussLabel'),
                       key: 'discussionSec' as const,
                       val: state.settings.discussionSec,
+                      min: 15,
+                      max: 300,
                     },
-                    { label: t('voteLabel'), key: 'votingSec' as const, val: state.settings.votingSec },
+                    {
+                      label: t('voteLabel'),
+                      key: 'votingSec' as const,
+                      val: state.settings.votingSec,
+                      min: 15,
+                      max: 180,
+                    },
                   ].map((item) => (
                     <div
                       key={item.key}
                       className="bg-[#0E1117] border border-[#C8A252]/20 rounded-xl p-2 text-center"
                     >
-                      <span className="block text-[11px] text-[#9CA3B5]">{item.label}</span>
+                      <span className="block text-[11px] text-[#9CA3B5] truncate">{item.label}</span>
                       {isHost ? (
                         <input
                           type="number"
                           dir="ltr"
-                          min={15}
-                          max={300}
+                          min={item.min}
+                          max={item.max}
                           step={5}
                           value={item.val}
                           onChange={(e) =>
-                            onUpdateSettings({ [item.key]: Number(e.target.value) || 30 })
+                            onUpdateSettings({ [item.key]: Number(e.target.value) || item.min })
                           }
                           className="w-full text-center font-mono-nums text-sm font-bold text-[#E6C987] bg-transparent focus:outline-none mt-0.5"
                         />
@@ -486,11 +507,11 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-2 sm:col-span-2">
+              <div className="space-y-2">
                 <label className="block text-xs font-semibold text-[#C8BFA8]">
                   {t('tieVoteRule')}
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5">
                   {[
                     { id: 'REVOTE_THEN_NONE' as const, label: t('revoteThenNone') },
                     { id: 'NO_ELIMINATION' as const, label: t('noElimination') },
@@ -501,7 +522,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                       type="button"
                       disabled={!isHost}
                       onClick={() => onUpdateSettings({ tieRule: opt.id })}
-                      className={`min-h-[40px] px-3 rounded-xl text-xs font-semibold border transition-colors ${
+                      className={`min-h-[40px] px-2 rounded-xl text-[11px] font-semibold border transition-colors ${
                         state.settings.tieRule === opt.id
                           ? 'bg-[#8C1D24] text-[#EDE3D2] border-[#C8A252]/50'
                           : 'bg-[#0E1117] text-[#C8BFA8] border-[#C8A252]/20'
@@ -546,20 +567,6 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   type="button"
                   disabled={!isHost}
                   onClick={() =>
-                    onUpdateSettings({ revealOnDeath: !state.settings.revealOnDeath })
-                  }
-                  className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold border transition-colors ${
-                    state.settings.revealOnDeath
-                      ? 'bg-[#1D252C] border-[#C8A252]/45 text-[#EDE3D2]'
-                      : 'bg-[#0E1117] border-[#C8A252]/20 text-[#9CA3B5]'
-                  }`}
-                >
-                  {state.settings.revealOnDeath ? t('revealOnDeathOn') : t('revealOnDeathOff')}
-                </button>
-                <button
-                  type="button"
-                  disabled={!isHost}
-                  onClick={() =>
                     onUpdateSettings({ lastWordsEnabled: !state.settings.lastWordsEnabled })
                   }
                   className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold border transition-colors ${
@@ -569,6 +576,51 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   }`}
                 >
                   {state.settings.lastWordsEnabled ? t('lastWordsOn') : t('lastWordsOff')}
+                </button>
+              </div>
+
+              {/* Dedicated Toggle: Reveal Killed Card Role vs Name Only */}
+              <div className="sm:col-span-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={state.settings.revealOnDeath}
+                  disabled={!isHost}
+                  onClick={() =>
+                    onUpdateSettings({ revealOnDeath: !state.settings.revealOnDeath })
+                  }
+                  className={`w-full min-h-[54px] px-4 py-3 rounded-xl border flex items-center justify-between gap-4 text-start transition-colors ${
+                    state.settings.revealOnDeath
+                      ? 'bg-[#191F29] border-[#C8A252]/45 text-[#EDE3D2]'
+                      : 'bg-[#2A1317]/90 border-[#A8242C]/65 text-[#EDE3D2]'
+                  } ${isHost ? 'hover:border-[#C8A252]/75 cursor-pointer' : 'opacity-90 cursor-default'}`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#E6C987]">
+                      {t('revealKilledTitle')}
+                    </div>
+                    <div className="text-[11px] text-[#C8BFA8] mt-0.5">
+                      {state.settings.revealOnDeath
+                        ? t('revealKilledOnDesc')
+                        : t('revealKilledOffDesc')}
+                    </div>
+                  </div>
+                  <span
+                    dir="ltr"
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
+                      state.settings.revealOnDeath
+                        ? 'bg-[#C8A252] border-[#E6C987]'
+                        : 'bg-[#0E1117] border-[#A8242C]/70'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 rounded-full transition-transform ${
+                        state.settings.revealOnDeath
+                          ? 'translate-x-5.5 bg-[#0E0F14]'
+                          : 'translate-x-1 bg-[#EDE3D2]'
+                      }`}
+                    />
+                  </span>
                 </button>
               </div>
             </div>

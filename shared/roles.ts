@@ -483,6 +483,7 @@ export function createDefaultSettings(): GameSettings {
   return {
     hostPlays: true,
     roleCounts: buildPresetRoleCounts('classic', 6),
+    roleRevealSec: 25,
     nightSec: 45,
     discussionSec: 90,
     votingSec: 45,
